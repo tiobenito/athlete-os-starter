@@ -1,0 +1,18 @@
+[Unit]
+# Athlete OS Kit — systemd timer pairing with athlete-os-daily.service.
+# Fires the daily coach run at 6:00am local time every day.
+#
+# Persistent=true is the important line: if the VPS was down or the
+# service was stopped when 6am passed, this fires the run as soon as the
+# timer is next active, instead of silently skipping that day — the same
+# behavior launchd gives you for free on macOS.
+#
+# See athlete-os-daily.service for install/uninstall/verify commands.
+Description=Run Athlete OS daily coach check-in every morning
+
+[Timer]
+OnCalendar=*-*-* 06:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

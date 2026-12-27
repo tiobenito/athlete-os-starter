@@ -1,0 +1,10 @@
+# Telegram (optional, after the review-only pilot)
+
+A private Telegram bot can notify you that a validated review-only draft is ready or answer fixed simple status commands on the local-engine path. It is not needed for the first use or Project-only setup. Only enable after the learner has explicitly approved sending the plan to their confirmed private chat, understands Telegram receives the message content, tested a fresh valid result and failure/duplicate suppression, and knows how to stop delivery.
+
+- Create a personal bot with verified @BotFather in Telegram; the learner runs `python3 telegram/setup_bot.py` themselves in a private local Terminal (not through Claude). Enter the token when prompted by the hidden input, respond with the random private-chat challenge, confirm the actual test send if desired; the tool writes `.env` locally without printing the token. Do not paste tokens into Claude chat, URLs, project knowledge or logs; `.env` must be owner-only (`chmod 600 .env`, no symlinks). Verify the receiver is your private chat, not a group. Do not send a test message without approval.
+- Set both `safety.telegram_enabled` and `telegram.enabled` only after consent; automatic notices additionally require `safety.automations_enabled`. First preview a synthetic message with `python3 telegram/morning_message.py --dry-run` (no send). Then use an explicit approved test with the learner, checking the actual delivery.
+- Automated messages must be gated by the local pipeline's current validated output and duplicate-send protection. No message or success claim if the coach fails, source/plan is stale, or review is needed.
+- A local interactive bot is a separate always-on process; it only supports fixed commands and redirects free-text coaching back to the Claude Project; do not start it as part of onboarding or grant it broad access. Status output is not a medical recommendation. Keep chat permissions least-privilege. Stop the process/scheduler and disable opt-in to stop it; revoke the token if compromised.
+
+Do not assume remote Cowork tasks can reach this bot. Use your private Project conversation instead.

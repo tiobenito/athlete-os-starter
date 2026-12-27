@@ -1,0 +1,861 @@
+<!--
+  Athlete OS — theme "coach-card"
+  Design intent: the screen you check at 6am half-awake. Phone-first vertical
+  stack of large, warm, touch-friendly cards. Today's session dominates the
+  first screen; load and history are progressive disclosure (native
+  <details>, so it's accessible and keyboard/screen-reader friendly for
+  free). Big legible numbers, a rounded/soft system type voice (ui-rounded
+  where available), and a dawn palette — this should feel like a coach
+  handing you a card, not a SaaS dashboard.
+-->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Athlete OS — Coach Card</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f5efe4;
+    --bg-2: #ece2d0;
+    --card: #fffdf8;
+    --card-border: #e4d8c2;
+    --ink: #2b2420;
+    --ink-dim: #6f6355;
+    --ink-faint: #a3937d;
+    --accent: #c2571b;
+    --accent-ink: #ffffff;
+    --go: #3a7d44;
+    --go-bg: #e4f1e2;
+    --easy: #b8860b;
+    --easy-bg: #faf1d9;
+    --caution: #b23b2e;
+    --caution-bg: #fbe6e0;
+    --shadow: 0 1px 0 rgba(43,36,32,0.04), 0 8px 24px -12px rgba(43,36,32,0.22);
+    --radius-lg: 26px;
+    --radius-md: 18px;
+    --radius-sm: 12px;
+    --font-display: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", Superclarendon, "Segoe UI", system-ui, sans-serif;
+    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, "Cascadia Mono", Consolas, monospace;
+  }
+  :root[data-theme="dark"] {
+    --bg: #1c1712;
+    --bg-2: #16120e;
+    --card: #262019;
+    --card-border: #3a3126;
+    --ink: #f3ead9;
+    --ink-dim: #c2b39b;
+    --ink-faint: #8a7c66;
+    --accent: #e07a3c;
+    --accent-ink: #1c1712;
+    --go: #7fd88f;
+    --go-bg: #223526;
+    --easy: #e6c15c;
+    --easy-bg: #362c15;
+    --caution: #f0897a;
+    --caution-bg: #3a201c;
+    --shadow: 0 1px 0 rgba(0,0,0,0.3), 0 10px 28px -14px rgba(0,0,0,0.6);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1c1712;
+      --bg-2: #16120e;
+      --card: #262019;
+      --card-border: #3a3126;
+      --ink: #f3ead9;
+      --ink-dim: #c2b39b;
+      --ink-faint: #8a7c66;
+      --accent: #e07a3c;
+      --accent-ink: #1c1712;
+      --go: #7fd88f;
+      --go-bg: #223526;
+      --easy: #e6c15c;
+      --easy-bg: #362c15;
+      --caution: #f0897a;
+      --caution-bg: #3a201c;
+      --shadow: 0 1px 0 rgba(0,0,0,0.3), 0 10px 28px -14px rgba(0,0,0,0.6);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    overflow-x: hidden;
+  }
+  body {
+    background-image:
+      radial-gradient(circle at 15% 0%, var(--bg-2), transparent 55%),
+      radial-gradient(circle at 100% 20%, var(--bg-2), transparent 45%);
+    color: var(--ink);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    padding: 0 0 64px;
+  }
+  a { color: inherit; }
+
+  .frame {
+    max-width: 460px;
+    margin: 0 auto;
+    padding: 18px 16px 0;
+  }
+  @media (min-width: 700px) {
+    .frame { padding-top: 40px; }
+    body { background-color: var(--bg-2); }
+    .frame { background: var(--bg); border-radius: 34px; box-shadow: 0 30px 80px -30px rgba(0,0,0,0.35); min-height: calc(100vh - 80px); padding-bottom: 40px; }
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 4px 14px;
+  }
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .brand .mark {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: -0.01em;
+  }
+  .brand .sub {
+    font-size: 0.72rem;
+    color: var(--ink-faint);
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  #theme-toggle {
+    appearance: none;
+    border: 1px solid var(--card-border);
+    background: var(--card);
+    color: var(--ink);
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #theme-toggle:focus-visible, a:focus-visible, summary:focus-visible, .expand-row:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .banner {
+    display: none;
+    font-size: 0.82rem;
+    background: var(--easy-bg);
+    color: var(--easy);
+    border: 1px solid color-mix(in srgb, var(--easy) 35%, transparent);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-family: var(--font-mono);
+  }
+  .banner.show { display: block; }
+  .banner.error { background: var(--caution-bg); color: var(--caution); border-color: color-mix(in srgb, var(--caution) 35%, transparent); }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-faint);
+    font-weight: 600;
+  }
+
+  /* Readiness hero */
+  .hero { padding-top: 22px; }
+  .hero-top { display: flex; align-items: center; gap: 18px; }
+  .ring-wrap { position: relative; width: 108px; height: 108px; flex: none; }
+  .ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring-track { fill: none; stroke: var(--card-border); stroke-width: 10; }
+  .ring-value { fill: none; stroke: var(--go); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 0.6s ease; }
+  .ring-num {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-size: 1.9rem;
+    font-weight: 800;
+  }
+  .ring-num small { font-size: 0.9rem; margin-left: 2px; color: var(--ink-faint); font-weight: 600; }
+  .verdict-block { flex: 1; min-width: 0; }
+  .verdict-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.5rem;
+    letter-spacing: -0.01em;
+    padding: 2px 0;
+  }
+  .verdict-pill .shape { width: 14px; height: 14px; flex: none; }
+  .verdict-go { color: var(--go); }
+  .verdict-easy { color: var(--easy); }
+  .verdict-caution { color: var(--caution); }
+  .verdict-reason { margin-top: 4px; font-size: 0.92rem; color: var(--ink-dim); line-height: 1.4; }
+  .sources-grid {
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .source-chip {
+    background: var(--bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-sm);
+    padding: 8px 6px;
+    text-align: center;
+  }
+  .source-chip .v { font-family: var(--font-mono); font-weight: 700; font-size: 0.95rem; }
+  .source-chip .v.dim { color: var(--ink-faint); }
+  .source-chip .l { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-faint); margin-top: 2px; }
+
+  /* Today card */
+  .today-card { border-color: color-mix(in srgb, var(--accent) 30%, var(--card-border)); }
+  .today-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .today-title { font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; letter-spacing: -0.01em; }
+  .today-type {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-faint);
+    margin-top: 2px;
+  }
+  .watch-badge {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: var(--go-bg);
+    color: var(--go);
+    border-radius: 999px;
+    padding: 5px 10px;
+  }
+  .watch-badge.off { background: var(--bg); color: var(--ink-faint); }
+  .watch-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .today-stats { display: flex; gap: 18px; margin: 14px 0 4px; }
+  .stat .num { font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; }
+  .stat .unit { font-size: 0.8rem; color: var(--ink-faint); margin-left: 2px; }
+  .stat .lbl { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-faint); }
+  .structure-list {
+    list-style: none;
+    margin: 14px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .structure-list li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 0.9rem;
+  }
+  .structure-list li .step-num {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--accent);
+    flex: none;
+  }
+  .today-meta { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .today-meta .row { font-size: 0.85rem; line-height: 1.45; }
+  .today-meta .row b { display: block; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-faint); font-weight: 600; margin-bottom: 2px; }
+
+  /* Progressive disclosure */
+  details.card { padding: 0; overflow: hidden; }
+  details.card > summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  details.card > summary::-webkit-details-marker { display: none; }
+  details.card > summary h2 { margin: 0; }
+  .chev { transition: transform 0.2s ease; color: var(--ink-faint); flex: none; }
+  details[open] .chev { transform: rotate(180deg); }
+  .details-body { padding: 0 20px 20px; }
+
+  /* Load band */
+  .ratio-row { display: flex; align-items: baseline; justify-content: space-between; }
+  .ratio-num { font-family: var(--font-display); font-weight: 800; font-size: 2rem; }
+  .band-tag { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 4px 10px; border-radius: 999px; }
+  .band-optimal { background: var(--go-bg); color: var(--go); }
+  .band-detraining { background: var(--easy-bg); color: var(--easy); }
+  .band-spike { background: var(--caution-bg); color: var(--caution); }
+  .band-bar {
+    position: relative;
+    height: 14px;
+    border-radius: 999px;
+    margin-top: 14px;
+    background: linear-gradient(to right,
+      var(--easy-bg) 0%, var(--easy-bg) 26.6%,
+      var(--go-bg) 26.6%, var(--go-bg) 65%,
+      var(--caution-bg) 65%, var(--caution-bg) 100%);
+    border: 1px solid var(--card-border);
+  }
+  .band-marker {
+    position: absolute;
+    top: -4px;
+    width: 4px;
+    height: 22px;
+    border-radius: 2px;
+    background: var(--ink);
+    transform: translateX(-50%);
+  }
+  .band-scale { display: flex; justify-content: space-between; margin-top: 6px; font-size: 0.62rem; font-family: var(--font-mono); color: var(--ink-faint); }
+  .load-nums { display: flex; gap: 22px; margin-top: 16px; }
+  .load-nums .stat .num { font-size: 1.2rem; }
+  .trend-note { margin-top: 12px; font-size: 0.82rem; color: var(--ink-dim); }
+
+  /* Volume chart */
+  .vol-chart { margin-top: 4px; }
+  .vol-svg { width: 100%; height: auto; display: block; }
+  .vol-bar { fill: var(--accent); }
+  .vol-bar.projected { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 3 3; }
+  .vol-axis-label { font-family: var(--font-mono); font-size: 8px; fill: var(--ink-faint); }
+  .vol-legend { display: flex; gap: 16px; margin-top: 10px; font-size: 0.72rem; color: var(--ink-dim); }
+  .vol-legend .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .vol-legend .swatch.actual { background: var(--accent); }
+  .vol-legend .swatch.projected { background: transparent; border: 2px dashed var(--accent); }
+
+  /* Race */
+  .race-row { display: flex; align-items: center; gap: 16px; }
+  .race-days { font-family: var(--font-display); font-weight: 800; font-size: 2.4rem; flex: none; line-height: 1; }
+  .race-days small { display: block; font-size: 0.62rem; font-family: var(--font-mono); text-transform: uppercase; color: var(--ink-faint); font-weight: 600; margin-top: 4px; }
+  .race-info .name { font-weight: 700; font-size: 1.05rem; }
+  .race-info .date { font-size: 0.8rem; color: var(--ink-dim); font-family: var(--font-mono); margin-top: 2px; }
+  .race-info .block { display: inline-block; margin-top: 6px; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; background: var(--bg); border: 1px solid var(--card-border); border-radius: 999px; padding: 3px 9px; color: var(--ink-dim); }
+
+  /* Recent sessions */
+  .recent-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .recent-list li {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1px solid var(--card-border);
+  }
+  .recent-list li:first-child { border-top: none; padding-top: 0; }
+  .recent-date {
+    flex: none;
+    width: 44px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--ink-faint);
+    text-align: center;
+    padding-top: 2px;
+  }
+  .recent-body { flex: 1; min-width: 0; }
+  .recent-title-row { display: flex; justify-content: space-between; gap: 8px; }
+  .recent-title { font-weight: 700; font-size: 0.92rem; }
+  .recent-type { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-faint); font-family: var(--font-mono); flex: none; align-self: center; }
+  .recent-stats { font-size: 0.78rem; color: var(--ink-dim); margin-top: 2px; font-family: var(--font-mono); }
+  .recent-note { font-size: 0.82rem; color: var(--ink-dim); margin-top: 4px; line-height: 1.4; }
+
+  /* Connector strip */
+  .connector-strip { display: flex; flex-wrap: wrap; gap: 8px; }
+  .connector-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.76rem;
+    font-family: var(--font-mono);
+    border-radius: 999px;
+    padding: 6px 11px;
+    border: 1px solid var(--card-border);
+    background: var(--bg);
+  }
+  .connector-chip .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+  .connector-chip.ok .dot { background: var(--go); }
+  .connector-chip.stale .dot { background: var(--easy); }
+  .connector-chip.error .dot { background: var(--caution); }
+  .connector-chip.not_configured .dot { background: var(--ink-faint); }
+  .connector-chip.ok { color: var(--go); }
+  .connector-chip.stale { color: var(--easy); }
+  .connector-chip.error { color: var(--caution); }
+  .connector-chip.not_configured { color: var(--ink-faint); }
+  .last-error { margin-top: 12px; font-size: 0.8rem; color: var(--caution); background: var(--caution-bg); border-radius: var(--radius-sm); padding: 10px 12px; }
+
+  .dash { color: var(--ink-faint); }
+  .footer-note { text-align: center; font-size: 0.7rem; color: var(--ink-faint); font-family: var(--font-mono); margin-top: 18px; padding: 0 20px; }
+
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+  }
+</style>
+<link rel="stylesheet" href="custom.css">
+</head>
+<body>
+<div class="frame">
+  <div class="topbar">
+    <div class="brand">
+      <span class="mark">Athlete OS</span>
+      <span class="sub">Coach Card</span>
+    </div>
+    <button id="theme-toggle" type="button" aria-label="Toggle light and dark theme">◐</button>
+  </div>
+
+  <div id="banner-sample" class="banner">Showing sample data — <span id="banner-sample-detail">data.json not found yet</span></div>
+  <div id="banner-none" class="banner error"></div>
+
+  <!-- Readiness hero -->
+  <section class="card hero" aria-labelledby="readiness-heading">
+    <h2 id="readiness-heading">Readiness</h2>
+    <div class="hero-top">
+      <div class="ring-wrap">
+        <svg viewBox="0 0 120 120" role="img" aria-label="Readiness score ring">
+          <circle class="ring-track" cx="60" cy="60" r="50"></circle>
+          <circle id="ring-value" class="ring-value" cx="60" cy="60" r="50"></circle>
+        </svg>
+        <div class="ring-num" id="ring-num">—</div>
+      </div>
+      <div class="verdict-block">
+        <div class="verdict-pill" id="verdict-pill">
+          <svg class="shape" id="verdict-shape" viewBox="0 0 16 16" aria-hidden="true"></svg>
+          <span id="verdict-text">—</span>
+        </div>
+        <div class="verdict-reason" id="verdict-reason">No readiness data yet.</div>
+      </div>
+    </div>
+    <div class="sources-grid" id="sources-grid"></div>
+  </section>
+
+  <!-- Today's session -->
+  <section class="card today-card" aria-labelledby="today-heading">
+    <div class="today-head">
+      <div>
+        <h2 id="today-heading" style="margin-bottom:2px;">Today</h2>
+        <div class="today-title" id="today-title">—</div>
+        <div class="today-type" id="today-type">—</div>
+      </div>
+      <span class="watch-badge" id="watch-badge"><span class="dot"></span><span id="watch-text">—</span></span>
+    </div>
+    <div class="today-stats" id="today-stats"></div>
+    <ul class="structure-list" id="structure-list"></ul>
+    <div class="today-meta">
+      <div class="row"><b>Purpose</b><span id="today-purpose">—</span></div>
+      <div class="row"><b>Why today</b><span id="today-rationale">—</span></div>
+    </div>
+  </section>
+
+  <!-- Training load (progressive disclosure) -->
+  <details class="card">
+    <summary>
+      <h2>Training load</h2>
+      <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </summary>
+    <div class="details-body">
+      <div class="ratio-row">
+        <span class="ratio-num" id="ratio-num">—</span>
+        <span class="band-tag" id="band-tag">—</span>
+      </div>
+      <div class="band-bar" role="img" aria-label="Acute to chronic training load ratio position">
+        <div class="band-marker" id="band-marker" style="left:50%"></div>
+      </div>
+      <div class="band-scale"><span>&lt; 0.8 detraining</span><span>0.8–1.3 optimal</span><span>&gt; 1.3 spike</span></div>
+      <div class="load-nums">
+        <div class="stat"><div class="num" id="acute-num">—</div><div class="lbl">Acute 7d</div></div>
+        <div class="stat"><div class="num" id="chronic-num">—</div><div class="lbl">Chronic 28d</div></div>
+      </div>
+      <div class="trend-note" id="trend-note">—</div>
+    </div>
+  </details>
+
+  <!-- Weekly volume -->
+  <section class="card" aria-labelledby="vol-heading">
+    <h2 id="vol-heading">Weekly volume</h2>
+    <div class="vol-chart">
+      <svg class="vol-svg" id="vol-svg" viewBox="0 0 460 160" role="img" aria-label="Weekly training volume, last several weeks"></svg>
+    </div>
+    <div class="vol-legend">
+      <span><span class="swatch actual"></span>Actual</span>
+      <span><span class="swatch projected"></span>Projected</span>
+    </div>
+  </section>
+
+  <!-- Race countdown -->
+  <section class="card" aria-labelledby="race-heading">
+    <h2 id="race-heading">Race</h2>
+    <div class="race-row">
+      <div class="race-days" id="race-days">—<small>days out</small></div>
+      <div class="race-info">
+        <div class="name" id="race-name">—</div>
+        <div class="date" id="race-date">—</div>
+        <div class="block" id="race-block">—</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recent sessions (progressive disclosure) -->
+  <details class="card">
+    <summary>
+      <h2>Recent sessions</h2>
+      <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </summary>
+    <div class="details-body">
+      <ul class="recent-list" id="recent-list"></ul>
+    </div>
+  </details>
+
+  <!-- Connector status -->
+  <section class="card" aria-labelledby="status-heading">
+    <h2 id="status-heading">Connectors</h2>
+    <div class="connector-strip" id="connector-strip"></div>
+    <div id="last-error" style="display:none;" class="last-error"></div>
+  </section>
+
+  <div class="footer-note" id="footer-note">—</div>
+</div>
+
+<script src="../../freshness.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  // ---------- theme toggle ----------
+  var root = document.documentElement;
+  var toggleBtn = document.getElementById("theme-toggle");
+  function applyStoredTheme() {
+    var saved = localStorage.getItem("athlete-os-theme");
+    if (saved === "dark" || saved === "light") root.setAttribute("data-theme", saved);
+  }
+  applyStoredTheme();
+  toggleBtn.addEventListener("click", function () {
+    var current = root.getAttribute("data-theme");
+    var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    var effective = current || (prefersDark ? "dark" : "light");
+    var next = effective === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    localStorage.setItem("athlete-os-theme", next);
+  });
+
+  // ---------- helpers ----------
+  function dashIfNull(v, fmt) {
+    if (v === null || v === undefined) return '<span class="dash">—</span>';
+    return fmt ? fmt(v) : String(v);
+  }
+  function esc(s) {
+    var d = document.createElement("div");
+    d.textContent = s == null ? "" : String(s);
+    return d.innerHTML;
+  }
+  function fmtDate(iso) {
+    if (!iso) return "—";
+    var parts = iso.split("-");
+    if (parts.length !== 3) return iso;
+    var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    return months[parseInt(parts[1], 10) - 1] + " " + parseInt(parts[2], 10);
+  }
+  function shortDate(iso) {
+    if (!iso) return "—";
+    var d = fmtDate(iso);
+    return d;
+  }
+
+  // ---------- data loading ----------
+  async function tryFetch(url) {
+    try {
+      var res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function loadData() {
+    var live = await tryFetch("../../data.json");
+    if (live) return { data: live, source: "live" };
+    // dashboard/sample-data.json — try the correct relative path first,
+    // then the flatter reading in case a build lays it out differently.
+    var sample = await tryFetch("../../sample-data.json");
+    if (!sample) sample = await tryFetch("../sample-data.json");
+    if (sample) return { data: sample, source: "sample" };
+    return { data: null, source: "none" };
+  }
+
+  // ---------- render ----------
+  function renderVerdictShape(kind) {
+    var svg = document.getElementById("verdict-shape");
+    if (kind === "GO") {
+      svg.innerHTML = '<circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M4.5 8.2l2.4 2.4L11.5 6" stroke="var(--card)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+    } else if (kind === "EASY") {
+      svg.innerHTML = '<path d="M8 1L15 14H1L8 1Z" fill="currentColor"/><rect x="7.2" y="6" width="1.6" height="4.4" fill="var(--card)"/><rect x="7.2" y="11.2" width="1.6" height="1.4" fill="var(--card)"/>';
+    } else if (kind === "CAUTION") {
+      svg.innerHTML = '<path d="M8 1L15 14H1L8 1Z" fill="currentColor"/><rect x="7.2" y="5.4" width="1.6" height="4.6" fill="var(--card)"/><rect x="7.2" y="11.2" width="1.6" height="1.4" fill="var(--card)"/>';
+    } else {
+      svg.innerHTML = '<circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 2"/>';
+    }
+  }
+
+  function render(payload) {
+    var data = payload.data;
+    var source = payload.source;
+    if (data && source === "live") {
+      var raw = data;
+      data = AthleteFreshness.guard(raw);
+      AthleteFreshness.watch(raw, function () { render({data: raw, source: "live"}); });
+    }
+
+    document.getElementById("banner-sample").classList.toggle("show", source === "sample");
+    var noneBanner = document.getElementById("banner-none");
+    noneBanner.classList.toggle("show", source === "none");
+    if (source === "none") {
+      noneBanner.textContent = window.location.protocol === "file:"
+        ? "Can't read data.json from a file opened directly (browsers block that for local files). Ask Claude to serve this folder locally, add it to your home screen from a served URL, or deploy it privately — see the dashboard README."
+        : "No data found — data.json and sample-data.json are both missing. Run the coach to generate one.";
+    }
+
+    if (!data) {
+      document.getElementById("footer-note").textContent = "No data.";
+      renderVolumeChart([], "");
+      return;
+    }
+
+    // Readiness
+    var r = data.readiness || {};
+    var verdict = r.verdict || null;
+    var score = (r.score === undefined) ? null : r.score;
+    var pillEl = document.getElementById("verdict-pill");
+    var textEl = document.getElementById("verdict-text");
+    pillEl.className = "verdict-pill" + (verdict ? " verdict-" + verdict.toLowerCase() : "");
+    textEl.textContent = verdict || "No data";
+    renderVerdictShape(verdict);
+    document.getElementById("verdict-reason").textContent = r.reason || "No reason recorded.";
+
+    var ringNum = document.getElementById("ring-num");
+    var ringValue = document.getElementById("ring-value");
+    var C = 2 * Math.PI * 50;
+    ringValue.style.strokeDasharray = C.toFixed(1);
+    if (score === null) {
+      ringNum.innerHTML = '<span class="dash">—</span>';
+      ringValue.style.strokeDashoffset = C.toFixed(1);
+      ringValue.style.stroke = "var(--ink-faint)";
+    } else {
+      ringNum.innerHTML = score + '<small>/100</small>';
+      ringValue.style.strokeDashoffset = (C * (1 - Math.max(0, Math.min(100, score)) / 100)).toFixed(1);
+      var color = verdict === "GO" ? "var(--go)" : verdict === "EASY" ? "var(--easy)" : verdict === "CAUTION" ? "var(--caution)" : "var(--ink-faint)";
+      ringValue.style.stroke = color;
+    }
+
+    var sources = (r.sources) || {};
+    var sourceDefs = [
+      ["whoop_recovery", "Whoop", "%"],
+      ["oura_readiness", "Oura", "%"],
+      ["garmin_readiness", "Garmin", "%"],
+      ["sleep_hours", "Sleep", "h"],
+      ["hrv_ms", "HRV", "ms"],
+      ["resting_hr", "RHR", "bpm"]
+    ];
+    var grid = document.getElementById("sources-grid");
+    grid.innerHTML = sourceDefs.map(function (d) {
+      var key = d[0], label = d[1], unit = d[2];
+      var v = sources[key];
+      var display = (v === null || v === undefined) ? '<span class="v dim">—</span>' : '<span class="v">' + esc(v) + unit + "</span>";
+      return '<div class="source-chip">' + display + '<div class="l">' + label + "</div></div>";
+    }).join("");
+
+    // Today
+    var t = data.today || {};
+    document.getElementById("today-title").textContent = t.title || "—";
+    document.getElementById("today-type").textContent = t.type ? t.type.toUpperCase() : "—";
+
+    var watchBadge = document.getElementById("watch-badge");
+    var watchText = document.getElementById("watch-text");
+    if (t.pushed_to_watch === true) {
+      watchBadge.className = "watch-badge";
+      watchText.textContent = "On watch";
+    } else if (t.pushed_to_watch === false) {
+      watchBadge.className = "watch-badge off";
+      watchText.textContent = "Not pushed";
+    } else {
+      watchBadge.className = "watch-badge off";
+      watchText.textContent = "Unknown";
+    }
+
+    var stats = document.getElementById("today-stats");
+    var statsHtml = "";
+    statsHtml += '<div class="stat"><div class="num">' + dashIfNull(t.duration_min) + (t.duration_min != null ? '<span class="unit">min</span>' : "") + '</div><div class="lbl">Duration</div></div>';
+    statsHtml += '<div class="stat"><div class="num">' + dashIfNull(t.distance_km) + (t.distance_km != null ? '<span class="unit">km</span>' : "") + '</div><div class="lbl">Distance</div></div>';
+    statsHtml += '<div class="stat"><div class="num" style="font-size:1.05rem;">' + dashIfNull(t.intensity) + "</div><div class=\"lbl\">Intensity</div></div>";
+    stats.innerHTML = statsHtml;
+
+    var structureList = document.getElementById("structure-list");
+    if (Array.isArray(t.structure) && t.structure.length) {
+      structureList.innerHTML = t.structure.map(function (step, i) {
+        return '<li><span class="step-num">' + (i + 1) + '</span><span>' + esc(step) + "</span></li>";
+      }).join("");
+    } else {
+      structureList.innerHTML = '<li><span class="dash">No structure provided.</span></li>';
+    }
+    document.getElementById("today-purpose").textContent = t.purpose || "—";
+    document.getElementById("today-rationale").textContent = t.rationale || "—";
+
+    // Load
+    var l = data.load || {};
+    var ratio = (l.ratio === undefined) ? null : l.ratio;
+    document.getElementById("ratio-num").innerHTML = dashIfNull(ratio, function (v) { return v.toFixed(2); });
+    var bandTag = document.getElementById("band-tag");
+    if (l.band) {
+      bandTag.textContent = l.band;
+      bandTag.className = "band-tag band-" + l.band;
+    } else {
+      bandTag.textContent = "—";
+      bandTag.className = "band-tag";
+    }
+    var marker = document.getElementById("band-marker");
+    if (ratio !== null) {
+      var pct = Math.max(0, Math.min(100, (ratio / 2) * 100));
+      marker.style.left = pct + "%";
+      marker.style.display = "block";
+    } else {
+      marker.style.display = "none";
+    }
+    document.getElementById("acute-num").innerHTML = dashIfNull(l.acute_7d);
+    document.getElementById("chronic-num").innerHTML = dashIfNull(l.chronic_28d);
+    var trendWord = l.trend === "up" ? "climbing" : l.trend === "down" ? "dropping" : l.trend === "flat" ? "holding steady" : null;
+    document.getElementById("trend-note").textContent = trendWord ? ("Trend: " + trendWord + ".") : "Trend unavailable.";
+
+    // Volume chart
+    renderVolumeChart((data.volume && data.volume.weeks) || [], (data.volume && data.volume.unit) || "");
+
+    // Race
+    var race = data.race || {};
+    document.getElementById("race-days").innerHTML = dashIfNull(race.days_out) + "<small>days out</small>";
+    document.getElementById("race-name").textContent = race.name || "No race set";
+    document.getElementById("race-date").textContent = race.date ? fmtDate(race.date) + ", " + race.date.split("-")[0] : "—";
+    document.getElementById("race-block").textContent = race.block || "—";
+
+    // Recent
+    var recentList = document.getElementById("recent-list");
+    var recent = Array.isArray(data.recent) ? data.recent : [];
+    if (recent.length) {
+      recentList.innerHTML = recent.map(function (s) {
+        var stats2 = [];
+        if (s.duration_min != null) stats2.push(s.duration_min + " min");
+        if (s.distance_km != null) stats2.push(s.distance_km + " km");
+        return '<li><div class="recent-date">' + shortDate(s.date) + '</div><div class="recent-body">' +
+          '<div class="recent-title-row"><span class="recent-title">' + esc(s.title || "—") + '</span><span class="recent-type">' + esc(s.type || "") + "</span></div>" +
+          '<div class="recent-stats">' + (stats2.length ? esc(stats2.join(" · ")) : '<span class="dash">—</span>') + "</div>" +
+          (s.note ? '<div class="recent-note">' + esc(s.note) + "</div>" : "") +
+          "</div></li>";
+      }).join("");
+    } else {
+      recentList.innerHTML = '<li><span class="dash">No recent sessions logged.</span></li>';
+    }
+
+    // Connectors
+    var status = data.status || {};
+    var connectors = status.connectors || {};
+    var strip = document.getElementById("connector-strip");
+    var keys = Object.keys(connectors);
+    if (keys.length) {
+      strip.innerHTML = keys.map(function (k) {
+        var v = connectors[k] || "not_configured";
+        return '<span class="connector-chip ' + esc(v) + '"><span class="dot"></span>' + esc(k) + " · " + esc(v.replace("_", " ")) + "</span>";
+      }).join("");
+    } else {
+      strip.innerHTML = '<span class="dash">No connector data.</span>';
+    }
+    var errEl = document.getElementById("last-error");
+    if (status.last_error) {
+      errEl.style.display = "block";
+      errEl.textContent = "Last error: " + status.last_error;
+    } else {
+      errEl.style.display = "none";
+    }
+
+    // footer
+    var gen = data.generated_at ? new Date(data.generated_at) : null;
+    var athleteName = (data.athlete && data.athlete.name) || "athlete";
+    document.getElementById("footer-note").textContent =
+      (gen ? "Generated " + gen.toLocaleString() : "Generation time unknown") + " · " + athleteName;
+
+    if (source === "sample") {
+      document.getElementById("banner-sample-detail").textContent =
+        "showing sample-data.json so you can see the layout.";
+    }
+  }
+
+  function renderVolumeChart(weeks, unit) {
+    var svg = document.getElementById("vol-svg");
+    var W = 460, H = 160, padL = 8, padR = 8, padB = 22, padT = 10;
+    if (!weeks.length) {
+      svg.innerHTML = '<text x="' + (W / 2) + '" y="' + (H / 2) + '" text-anchor="middle" fill="var(--ink-faint)" font-family="var(--font-mono)" font-size="12">No volume data</text>';
+      return;
+    }
+    var last = weeks.slice(-12);
+    var maxVal = Math.max.apply(null, last.map(function (w) { return w.value || 0; })) || 1;
+    var n = last.length;
+    var barGap = 8;
+    var barW = (W - padL - padR - barGap * (n - 1)) / n;
+    var chartH = H - padT - padB;
+    // thin week labels when there are many bars so they stay legible at 375px
+    var labelEvery = n > 8 ? 2 : 1;
+    var bars = last.map(function (w, i) {
+      var x = padL + i * (barW + barGap);
+      var hasVal = w.value !== null && w.value !== undefined;
+      var label = (w.week_start || "").slice(5);
+      var showLabel = (i % labelEvery === 0) || i === n - 1;
+      var lbl = showLabel
+        ? '<text class="vol-axis-label" x="' + (x + barW / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(label) + "</text>"
+        : "";
+      if (!hasVal) {
+        // missing week: a visible dashed placeholder slot, never a near-zero bar
+        var slotY = padT + chartH - 10;
+        return '<rect class="vol-bar-missing" x="' + x + '" y="' + slotY + '" width="' + barW + '" height="10" rx="3" fill="none" stroke="var(--ink-faint)" stroke-width="1.5" stroke-dasharray="3 3"/>' +
+          '<text class="vol-axis-label" x="' + (x + barW / 2) + '" y="' + (slotY - 4) + '" text-anchor="middle">—</text>' + lbl;
+      }
+      var val = w.value;
+      var h = (val / maxVal) * chartH;
+      var y = padT + (chartH - h);
+      var cls = w.projected ? "vol-bar projected" : "vol-bar";
+      var rect = w.projected
+        ? '<rect class="' + cls + '" x="' + (x + 1) + '" y="' + y + '" width="' + (barW - 2) + '" height="' + Math.max(h, 2) + '" rx="4"/>'
+        : '<rect class="' + cls + '" x="' + x + '" y="' + y + '" width="' + barW + '" height="' + Math.max(h, 2) + '" rx="4"/>';
+      var valLbl = '<text class="vol-axis-label" x="' + (x + barW / 2) + '" y="' + (y - 4) + '" text-anchor="middle" font-weight="700">' + esc(val) + "</text>";
+      return rect + lbl + valLbl;
+    }).join("");
+    svg.innerHTML = bars;
+    svg.setAttribute("aria-label", "Weekly volume in " + (unit || "units") + " for the last " + n + " weeks");
+  }
+
+  loadData().then(render).catch(function () {
+    render({ data: null, source: "none" });
+  });
+})();
+</script>
+</body>
+</html>

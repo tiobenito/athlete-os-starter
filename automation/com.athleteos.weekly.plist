@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Legacy weekly template retained for migration documentation only.
+  Weekly review is on demand in your Claude Project. Do not install this job.
+  If it was installed before v0.3.0, unload com.athleteos.weekly from your
+  own LaunchAgents and use the Project instead. The --weekly mode is a no-op.
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.athleteos.weekly</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>__KIT_PATH__/scripts/daily_run.sh</string>
+        <string>--weekly</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>__KIT_PATH__</string>
+
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Weekday</key>
+        <integer>0</integer>
+        <key>Hour</key>
+        <integer>18</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+    </dict>
+
+    <key>StandardOutPath</key>
+    <string>__KIT_PATH__/logs/weekly-run.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>__KIT_PATH__/logs/weekly-run-error.log</string>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    </dict>
+
+    <key>RunAtLoad</key>
+    <false/>
+</dict>
+</plist>

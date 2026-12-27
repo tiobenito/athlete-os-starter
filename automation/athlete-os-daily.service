@@ -1,0 +1,30 @@
+[Unit]
+# Athlete OS Kit — systemd service for the daily coach run (Linux/VPS, Tier A).
+#
+# This unit does one run of daily_run.sh and exits; athlete-os-daily.timer
+# is what schedules it (see that file). This is the preferred alternative
+# to cron on a VPS — better logging (journalctl) and it can catch up on a
+# run missed while the machine was down (Persistent=true, set on the timer).
+#
+# Install (user-level, no root needed):
+#   mkdir -p ~/.config/systemd/user
+#   cp athlete-os-daily.service athlete-os-daily.timer ~/.config/systemd/user/
+#   # edit WorkingDirectory and ExecStart below to your actual install path
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now athlete-os-daily.timer
+#
+# Check it ran:
+#   systemctl --user list-timers
+#   journalctl --user -u athlete-os-daily.service
+#
+# Uninstall:
+#   systemctl --user disable --now athlete-os-daily.timer
+#   rm ~/.config/systemd/user/athlete-os-daily.service ~/.config/systemd/user/athlete-os-daily.timer
+#   systemctl --user daemon-reload
+Description=Athlete OS daily coach run
+
+[Service]
+Type=oneshot
+# Replace with your actual install path.
+WorkingDirectory=/path/to/athlete-os
+ExecStart=/bin/bash /path/to/athlete-os/scripts/daily_run.sh

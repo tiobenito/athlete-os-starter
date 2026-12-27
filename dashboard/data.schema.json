@@ -1,0 +1,468 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://athlete-os.local/dashboard/data.schema.json",
+  "title": "Athlete OS dashboard data contract",
+  "description": "The single data.json the coach scripts generate and both dashboard themes render. Dashboards never compute their own numbers — anything missing here must render as a visible '—' / 'not connected', never a fabricated value.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "generated_at",
+    "athlete",
+    "readiness",
+    "today",
+    "load",
+    "volume",
+    "race",
+    "recent",
+    "status"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "description": "Version of this data.json contract, not the kit version. Bump only when the shape of this file changes."
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp with offset, when the coach script last wrote this file."
+    },
+    "athlete": {
+      "type": "object",
+      "required": [
+        "name",
+        "sport",
+        "units"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sport": {
+          "type": "string",
+          "minLength": 1
+        },
+        "units": {
+          "type": "string",
+          "enum": [
+            "metric",
+            "imperial"
+          ]
+        },
+        "timezone": {
+          "type": "string",
+          "description": "Athlete-local IANA timezone for freshness checks."
+        }
+      }
+    },
+    "readiness": {
+      "type": "object",
+      "required": [
+        "verdict",
+        "score",
+        "reason",
+        "sources"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "GO",
+            "EASY",
+            "CAUTION"
+          ]
+        },
+        "score": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sources": {
+          "type": "object",
+          "required": [
+            "whoop_recovery",
+            "oura_readiness",
+            "garmin_readiness",
+            "sleep_hours",
+            "hrv_ms",
+            "resting_hr"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "whoop_recovery": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "oura_readiness": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "garmin_readiness": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "sleep_hours": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "hrv_ms": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "resting_hr": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "today": {
+      "type": "object",
+      "required": [
+        "title",
+        "type",
+        "duration_min",
+        "distance_km",
+        "intensity",
+        "structure",
+        "purpose",
+        "rationale",
+        "pushed_to_watch"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "easy",
+            "long",
+            "tempo",
+            "intervals",
+            "recovery",
+            "rest",
+            "race",
+            "strength",
+            "cross"
+          ]
+        },
+        "duration_min": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "distance_km": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "null if the session is not distance-based (e.g. strength, rest)."
+        },
+        "intensity": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "structure": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Ordered list of session segments. Empty array allowed (e.g. rest day)."
+        },
+        "purpose": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pushed_to_watch": {
+          "type": "boolean"
+        }
+      }
+    },
+    "load": {
+      "type": "object",
+      "required": [
+        "acute_7d",
+        "chronic_28d",
+        "ratio",
+        "band",
+        "trend"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "acute_7d": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "chronic_28d": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "ratio": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "band": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "detraining",
+            "optimal",
+            "spike",
+            null
+          ]
+        },
+        "trend": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "up",
+            "flat",
+            "down",
+            null
+          ]
+        }
+      }
+    },
+    "volume": {
+      "type": "object",
+      "required": [
+        "unit",
+        "weeks"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "unit": {
+          "type": "string",
+          "enum": [
+            "km",
+            "mi"
+          ]
+        },
+        "weeks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "week_start",
+              "value",
+              "projected"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "week_start": {
+                "type": "string",
+                "format": "date"
+              },
+              "value": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "projected": {
+                "type": "boolean",
+                "description": "true for the current in-progress week, whose total is estimated rather than final."
+              }
+            }
+          }
+        }
+      }
+    },
+    "race": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "date",
+        "days_out",
+        "block"
+      ],
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "days_out": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "block": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "recent": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "date",
+          "title",
+          "type",
+          "duration_min",
+          "distance_km",
+          "note"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "easy",
+              "long",
+              "tempo",
+              "intervals",
+              "recovery",
+              "rest",
+              "race",
+              "strength",
+              "cross",
+              "unknown"
+            ]
+          },
+          "duration_min": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "distance_km": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "status": {
+      "type": "object",
+      "required": [
+        "connectors",
+        "last_error"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "connectors": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "stale",
+              "error",
+              "not_configured"
+            ]
+          },
+          "propertyNames": {
+            "enum": [
+              "strava",
+              "garmin",
+              "whoop",
+              "oura",
+              "apple_health"
+            ]
+          }
+        },
+        "last_error": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

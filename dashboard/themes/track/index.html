@@ -1,0 +1,808 @@
+<!--
+  Athlete OS — theme "track"
+  Design intent: race-bib and split-board graphics as real structure, not
+  decoration. Numbered "lanes" (a repeating horizontal-rule motif, borrowed
+  from a running track's lane markings) organize every section instead of
+  soft cards. Bold condensed/uppercase headers, tabular-number mono type for
+  every stat (stopwatch/split-clock read), one hard accent (bib orange) on
+  black. The weekly volume chart is built as the visual centerpiece — a
+  lane-style bar chart with a finish-line max marker — rather than a small
+  chart tucked at the bottom.
+-->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Athlete OS — Track</title>
+<style>
+  :root {
+    color-scheme: dark light;
+    --bg: #0a0a0a;
+    --bg-2: #131313;
+    --lane: #1c1c1c;
+    --line: #2c2c2c;
+    --ink: #f4f2ee;
+    --ink-dim: #a7a29a;
+    --ink-faint: #706a61;
+    --accent: #ff5a1f;
+    --accent-ink: #0a0a0a;
+    --go: #35d07f;
+    --easy: #ffd23f;
+    --caution: #ff4d4d;
+    --font-head: "Helvetica Neue Condensed Bold", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
+    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, "Cascadia Mono", Consolas, monospace;
+  }
+  :root[data-theme="light"] {
+    --bg: #f2f0eb;
+    --bg-2: #e6e2d9;
+    --lane: #ffffff;
+    --line: #d3cdc0;
+    --ink: #14120f;
+    --ink-dim: #55504a;
+    --ink-faint: #8b8478;
+    --accent: #d94a13;
+    --accent-ink: #ffffff;
+    --go: #1f7a45;
+    --easy: #8a6200;
+    --caution: #b3261e;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #f2f0eb;
+      --bg-2: #e6e2d9;
+      --lane: #ffffff;
+      --line: #d3cdc0;
+      --ink: #14120f;
+      --ink-dim: #55504a;
+      --ink-faint: #8b8478;
+      --accent: #d94a13;
+      --accent-ink: #ffffff;
+      --go: #1f7a45;
+      --easy: #8a6200;
+      --caution: #b3261e;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); overflow-x: hidden; }
+  body {
+    color: var(--ink);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: 60px;
+  }
+  a { color: inherit; }
+  .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .cond {
+    font-family: var(--font-head);
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+  }
+  /* fallback condensed look when Arial Narrow / Helvetica Condensed aren't present */
+  .cond { transform-origin: left center; }
+
+  .shell { max-width: 640px; margin: 0 auto; padding: 0 0 8px; }
+
+  /* ----- masthead ----- */
+  .masthead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 16px 14px;
+    border-bottom: 4px solid var(--accent);
+  }
+  .bib {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .bib .num-tag {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--accent);
+    border: 1.5px solid var(--accent);
+    border-radius: 3px;
+    padding: 1px 6px;
+  }
+  .bib .title {
+    font-family: var(--font-head);
+    font-weight: 800;
+    font-size: 1.35rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+  #theme-toggle {
+    appearance: none;
+    border: 1.5px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+    width: 36px; height: 36px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+  }
+  #theme-toggle:focus-visible, a:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .banner {
+    display: none;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    background: var(--lane);
+    border-left: 4px solid var(--easy);
+    color: var(--ink);
+    padding: 10px 14px;
+    margin: 14px 16px 0;
+  }
+  .banner.show { display: block; }
+  .banner.error { border-left-color: var(--caution); }
+
+  /* ----- lane sections: numbered like track lanes ----- */
+  .lane {
+    display: grid;
+    grid-template-columns: 46px 1fr;
+    border-top: 1px solid var(--line);
+  }
+  .lane:last-of-type { border-bottom: 1px solid var(--line); }
+  .lane-num {
+    background: var(--bg-2);
+    color: var(--ink-faint);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 18px;
+    border-right: 1px solid var(--line);
+  }
+  .lane-body { padding: 16px 16px 20px; background: var(--lane); }
+  .lane-head {
+    font-family: var(--font-head);
+    font-weight: 800;
+    font-size: 0.95rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    margin: 0 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .lane-head::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: repeating-linear-gradient(to right, var(--line) 0 6px, transparent 6px 11px);
+  }
+
+  /* ----- readiness ----- */
+  .verdict-strip {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 4px 0 18px;
+  }
+  .verdict-block-big {
+    font-family: var(--font-head);
+    font-weight: 900;
+    font-size: 2.6rem;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .verdict-block-big .shape { width: 26px; height: 26px; flex: none; }
+  .v-go { color: var(--go); }
+  .v-easy { color: var(--easy); }
+  .v-caution { color: var(--caution); }
+  .score-box {
+    margin-left: auto;
+    text-align: right;
+    flex: none;
+  }
+  .score-box .num { font-size: 2rem; font-weight: 700; }
+  .score-box .lbl { font-size: 0.62rem; letter-spacing: 0.08em; color: var(--ink-faint); text-transform: uppercase; font-family: var(--font-mono); }
+  .reason-line { font-size: 0.92rem; color: var(--ink-dim); line-height: 1.5; margin-bottom: 14px; }
+  .split-row { display: flex; flex-wrap: wrap; gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .split-cell {
+    flex: 1 1 90px;
+    background: var(--lane);
+    padding: 9px 10px;
+    text-align: center;
+  }
+  .split-cell .v { font-family: var(--font-mono); font-weight: 700; font-size: 1rem; }
+  .split-cell .v.dim { color: var(--ink-faint); font-weight: 400; }
+  .split-cell .l { font-size: 0.58rem; letter-spacing: 0.06em; color: var(--ink-faint); text-transform: uppercase; margin-top: 2px; font-family: var(--font-mono); }
+
+  /* ----- today ----- */
+  .today-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+  .today-title { font-family: var(--font-head); font-weight: 800; font-size: 1.5rem; letter-spacing: 0.01em; text-transform: uppercase; }
+  .today-sub { font-family: var(--font-mono); font-size: 0.7rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; }
+  .watch-flag { flex: none; font-family: var(--font-mono); font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 4px 9px; border: 1.5px solid var(--go); color: var(--go); border-radius: 3px; white-space: nowrap; }
+  .watch-flag.off { border-color: var(--line); color: var(--ink-faint); }
+  .today-stat-row { display: flex; gap: 1px; background: var(--line); border: 1px solid var(--line); margin-bottom: 14px; }
+  .today-stat-row .split-cell .v { font-size: 1.3rem; }
+  .splits {
+    counter-reset: split;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    margin-bottom: 14px;
+  }
+  .splits li {
+    counter-increment: split;
+    background: var(--lane);
+    list-style: none;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 9px 12px;
+    font-size: 0.9rem;
+  }
+  .splits li::before {
+    content: counter(split);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--accent);
+    min-width: 1.2em;
+  }
+  .meta-line { font-size: 0.85rem; line-height: 1.5; margin-top: 8px; }
+  .meta-line b { font-family: var(--font-mono); font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-faint); display: block; margin-bottom: 2px; }
+
+  /* ----- load ----- */
+  details.lane-body-wrap { }
+  details > summary { list-style: none; cursor: pointer; }
+  details > summary::-webkit-details-marker { display: none; }
+  .load-headline { display: flex; align-items: baseline; gap: 14px; margin-bottom: 12px; }
+  .load-ratio { font-family: var(--font-head); font-weight: 900; font-size: 2.4rem; }
+  .load-band-tag { font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 4px 9px; border-radius: 3px; }
+  .lb-optimal { background: var(--go); color: #06210f; }
+  .lb-detraining { background: var(--easy); color: #2a2000; }
+  .lb-spike { background: var(--caution); color: #2a0000; }
+  :root[data-theme="light"] .lb-optimal,
+  :root[data-theme="light"] .lb-detraining,
+  :root[data-theme="light"] .lb-spike { color: #ffffff; }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) .lb-optimal,
+    :root:not([data-theme="dark"]) .lb-detraining,
+    :root:not([data-theme="dark"]) .lb-spike { color: #ffffff; }
+  }
+  .track-gauge {
+    position: relative;
+    height: 26px;
+    background: repeating-linear-gradient(to right,
+      var(--easy) 0, var(--easy) 26.6%,
+      var(--go) 26.6%, var(--go) 65%,
+      var(--caution) 65%, var(--caution) 100%);
+    border-radius: 3px;
+    opacity: 0.9;
+  }
+  .track-gauge .baton {
+    position: absolute;
+    top: -6px;
+    width: 5px;
+    height: 38px;
+    background: var(--ink);
+    box-shadow: 0 0 0 2px var(--bg);
+    transform: translateX(-50%);
+  }
+  .gauge-scale { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.6rem; color: var(--ink-faint); margin-top: 6px; text-transform: uppercase; }
+  .load-nums-row { display: flex; gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: 14px; }
+
+  /* ----- volume — centerpiece ----- */
+  .vol-lane .lane-body { padding-bottom: 8px; }
+  .vol-wrap { background: var(--bg-2); border: 1px solid var(--line); padding: 14px 10px 6px; }
+  .vol-svg { width: 100%; height: auto; display: block; }
+  .vol-legend { display: flex; gap: 18px; margin-top: 8px; font-family: var(--font-mono); font-size: 0.68rem; color: var(--ink-dim); text-transform: uppercase; letter-spacing: 0.04em; }
+  .vol-legend .swatch { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px; }
+  .vol-legend .swatch.actual { background: var(--accent); }
+  .vol-legend .swatch.projected { background: transparent; border: 2px dashed var(--accent); }
+  .vol-bar-fill { fill: var(--accent); }
+  .vol-bar-projected { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 4 3; }
+  .vol-bar-missing { fill: none; stroke: var(--ink-faint); stroke-width: 1.5; stroke-dasharray: 3 3; }
+  .vol-guide { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 3; }
+  .vol-label { font-family: var(--font-mono); font-size: 9px; fill: var(--ink-faint); }
+  .vol-value-label { font-family: var(--font-mono); font-size: 9px; font-weight: 700; fill: var(--ink); }
+  .vol-missing-label { font-family: var(--font-mono); font-size: 9px; fill: var(--ink-faint); }
+
+  /* ----- race ----- */
+  .race-clock {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    padding: 16px;
+  }
+  .race-clock .days { font-family: var(--font-mono); font-weight: 700; font-size: 2.6rem; color: var(--accent); line-height: 1; }
+  .race-clock .days-lbl { font-family: var(--font-mono); font-size: 0.6rem; text-transform: uppercase; color: var(--ink-faint); letter-spacing: 0.06em; margin-top: 4px; }
+  .race-details .name { font-family: var(--font-head); font-weight: 800; font-size: 1.15rem; text-transform: uppercase; letter-spacing: 0.02em; }
+  .race-details .date { font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink-dim); margin-top: 3px; }
+  .race-details .block { display: inline-block; margin-top: 8px; font-family: var(--font-mono); font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em; border: 1px solid var(--accent); color: var(--accent); padding: 3px 8px; border-radius: 3px; }
+
+  /* ----- recent ----- */
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .recent-table { width: 100%; min-width: 420px; border-collapse: collapse; font-size: 0.86rem; }
+  .recent-table th {
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-faint);
+    padding: 0 8px 8px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .recent-table td {
+    padding: 9px 8px 9px 0;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  .recent-table td.num { font-family: var(--font-mono); white-space: nowrap; }
+  .recent-note-row td { padding-top: 0; padding-bottom: 12px; color: var(--ink-dim); font-size: 0.8rem; }
+
+  /* ----- connectors ----- */
+  .connector-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .connector-tag {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 6px 10px;
+    border-radius: 3px;
+    border: 1px solid var(--line);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .connector-tag .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+  .connector-tag.ok { color: var(--go); border-color: var(--go); }
+  .connector-tag.ok .dot { background: var(--go); }
+  .connector-tag.stale { color: var(--easy); border-color: var(--easy); }
+  .connector-tag.stale .dot { background: var(--easy); }
+  .connector-tag.error { color: var(--caution); border-color: var(--caution); }
+  .connector-tag.error .dot { background: var(--caution); }
+  .connector-tag.not_configured { color: var(--ink-faint); }
+  .connector-tag.not_configured .dot { background: var(--ink-faint); }
+  .last-error-box { margin-top: 12px; font-family: var(--font-mono); font-size: 0.78rem; color: var(--caution); border-left: 3px solid var(--caution); padding: 8px 10px; background: var(--bg-2); }
+
+  .dash { color: var(--ink-faint); }
+  .footer-note { text-align: center; font-family: var(--font-mono); font-size: 0.66rem; color: var(--ink-faint); letter-spacing: 0.04em; text-transform: uppercase; padding: 20px 16px 0; }
+
+  @media (max-width: 420px) {
+    .lane { grid-template-columns: 34px 1fr; }
+    .lane-num { font-size: 0.62rem; }
+    .verdict-block-big { font-size: 2rem; }
+    .load-ratio { font-size: 2rem; }
+  }
+</style>
+<link rel="stylesheet" href="custom.css">
+</head>
+<body>
+<div class="shell">
+  <div class="masthead">
+    <div class="bib">
+      <span class="num-tag">OS</span>
+      <span class="title">Athlete Os · Track</span>
+    </div>
+    <button id="theme-toggle" type="button" aria-label="Toggle light and dark theme">◐</button>
+  </div>
+
+  <div id="banner-sample" class="banner">SAMPLE DATA — <span id="banner-sample-detail">data.json not found yet</span></div>
+  <div id="banner-none" class="banner error"></div>
+
+  <!-- Lane 1: Readiness -->
+  <section class="lane" aria-labelledby="readiness-heading">
+    <div class="lane-num" aria-hidden="true">01</div>
+    <div class="lane-body">
+      <h2 class="lane-head" id="readiness-heading">Readiness</h2>
+      <div class="verdict-strip">
+        <div class="verdict-block-big" id="verdict-block">
+          <svg class="shape" id="verdict-shape" viewBox="0 0 16 16" aria-hidden="true"></svg>
+          <span id="verdict-text">—</span>
+        </div>
+        <div class="score-box">
+          <div class="num" id="score-num">—</div>
+          <div class="lbl">Score /100</div>
+        </div>
+      </div>
+      <p class="reason-line" id="verdict-reason">No readiness data yet.</p>
+      <div class="split-row" id="sources-grid"></div>
+    </div>
+  </section>
+
+  <!-- Lane 2: Today -->
+  <section class="lane" aria-labelledby="today-heading">
+    <div class="lane-num" aria-hidden="true">02</div>
+    <div class="lane-body">
+      <h2 class="lane-head" id="today-heading">Today's Session</h2>
+      <div class="today-title-row">
+        <div>
+          <div class="today-title" id="today-title">—</div>
+          <div class="today-sub" id="today-type">—</div>
+        </div>
+        <span class="watch-flag" id="watch-flag">—</span>
+      </div>
+      <div class="today-stat-row" id="today-stats"></div>
+      <ol class="splits" id="structure-list"></ol>
+      <div class="meta-line"><b>Purpose</b><span id="today-purpose">—</span></div>
+      <div class="meta-line"><b>Why today</b><span id="today-rationale">—</span></div>
+    </div>
+  </section>
+
+  <!-- Lane 3: Load -->
+  <section class="lane" aria-labelledby="load-heading">
+    <div class="lane-num" aria-hidden="true">03</div>
+    <div class="lane-body">
+      <h2 class="lane-head" id="load-heading">Training Load</h2>
+      <div class="load-headline">
+        <span class="load-ratio num" id="ratio-num">—</span>
+        <span class="load-band-tag" id="band-tag">—</span>
+      </div>
+      <div class="track-gauge" role="img" aria-label="Acute to chronic training load ratio position on the load band">
+        <div class="baton" id="band-marker" style="left:50%"></div>
+      </div>
+      <div class="gauge-scale"><span>&lt;0.8 detrain</span><span>0.8–1.3 optimal</span><span>&gt;1.3 spike</span></div>
+      <div class="load-nums-row">
+        <div class="split-cell"><div class="v num" id="acute-num">—</div><div class="l">Acute 7d</div></div>
+        <div class="split-cell"><div class="v num" id="chronic-num">—</div><div class="l">Chronic 28d</div></div>
+        <div class="split-cell"><div class="v num" id="trend-val">—</div><div class="l">Trend</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lane 4: Volume — centerpiece -->
+  <section class="lane vol-lane" aria-labelledby="vol-heading">
+    <div class="lane-num" aria-hidden="true">04</div>
+    <div class="lane-body">
+      <h2 class="lane-head" id="vol-heading">Weekly Volume</h2>
+      <div class="vol-wrap">
+        <svg class="vol-svg" id="vol-svg" viewBox="0 0 560 220" role="img" aria-label="Weekly training volume, last several weeks"></svg>
+      </div>
+      <div class="vol-legend">
+        <span><span class="swatch actual"></span>Actual</span>
+        <span><span class="swatch projected"></span>Projected</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lane 5: Race -->
+  <section class="lane" aria-labelledby="race-heading">
+    <div class="lane-num" aria-hidden="true">05</div>
+    <div class="lane-body">
+      <h2 class="lane-head" id="race-heading">Race Clock</h2>
+      <div class="race-clock">
+        <div>
+          <div class="days" id="race-days">—</div>
+          <div class="days-lbl">Days out</div>
+        </div>
+        <div class="race-details">
+          <div class="name" id="race-name">—</div>
+          <div class="date" id="race-date">—</div>
+          <div class="block" id="race-block">—</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lane 6: Recent -->
+  <section class="lane" aria-labelledby="recent-heading">
+    <div class="lane-num" aria-hidden="true">06</div>
+    <div class="lane-body">
+      <h2 class="lane-head" id="recent-heading">Recent Sessions</h2>
+      <div class="table-scroll">
+        <table class="recent-table" id="recent-table">
+          <thead><tr><th>Date</th><th>Session</th><th>Type</th><th>Stats</th></tr></thead>
+          <tbody id="recent-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lane 7: Connectors -->
+  <section class="lane" aria-labelledby="status-heading">
+    <div class="lane-num" aria-hidden="true">07</div>
+    <div class="lane-body">
+      <h2 class="lane-head" id="status-heading">Connector Status</h2>
+      <div class="connector-grid" id="connector-strip"></div>
+      <div id="last-error" style="display:none;" class="last-error-box"></div>
+    </div>
+  </section>
+
+  <div class="footer-note" id="footer-note">—</div>
+</div>
+
+<script src="../../freshness.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var root = document.documentElement;
+  var toggleBtn = document.getElementById("theme-toggle");
+  function applyStoredTheme() {
+    var saved = localStorage.getItem("athlete-os-theme");
+    if (saved === "dark" || saved === "light") root.setAttribute("data-theme", saved);
+  }
+  applyStoredTheme();
+  toggleBtn.addEventListener("click", function () {
+    var current = root.getAttribute("data-theme");
+    var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    var effective = current || (prefersDark ? "dark" : "light");
+    var next = effective === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    localStorage.setItem("athlete-os-theme", next);
+  });
+
+  function dashIfNull(v, fmt) {
+    if (v === null || v === undefined) return '<span class="dash">—</span>';
+    return fmt ? fmt(v) : String(v);
+  }
+  function esc(s) {
+    var d = document.createElement("div");
+    d.textContent = s == null ? "" : String(s);
+    return d.innerHTML;
+  }
+  function fmtDate(iso) {
+    if (!iso) return "—";
+    var parts = iso.split("-");
+    if (parts.length !== 3) return iso;
+    var months = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+    return months[parseInt(parts[1], 10) - 1] + " " + parseInt(parts[2], 10);
+  }
+
+  async function tryFetch(url) {
+    try {
+      var res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function loadData() {
+    var live = await tryFetch("../../data.json");
+    if (live) return { data: live, source: "live" };
+    var sample = await tryFetch("../../sample-data.json");
+    if (!sample) sample = await tryFetch("../sample-data.json");
+    if (sample) return { data: sample, source: "sample" };
+    return { data: null, source: "none" };
+  }
+
+  function renderVerdictShape(kind) {
+    var svg = document.getElementById("verdict-shape");
+    if (kind === "GO") {
+      svg.innerHTML = '<circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M4.5 8.2l2.4 2.4L11.5 6" stroke="var(--bg)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+    } else if (kind === "EASY") {
+      svg.innerHTML = '<path d="M8 1L15 14H1L8 1Z" fill="currentColor"/><rect x="7.2" y="6" width="1.6" height="4.4" fill="var(--bg)"/><rect x="7.2" y="11.2" width="1.6" height="1.4" fill="var(--bg)"/>';
+    } else if (kind === "CAUTION") {
+      svg.innerHTML = '<path d="M8 1L15 14H1L8 1Z" fill="currentColor"/><rect x="7.2" y="5.4" width="1.6" height="4.6" fill="var(--bg)"/><rect x="7.2" y="11.2" width="1.6" height="1.4" fill="var(--bg)"/>';
+    } else {
+      svg.innerHTML = '<circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 2"/>';
+    }
+  }
+
+  function render(payload) {
+    var data = payload.data;
+    var source = payload.source;
+    if (data && source === "live") {
+      var raw = data;
+      data = AthleteFreshness.guard(raw);
+      AthleteFreshness.watch(raw, function () { render({data: raw, source: "live"}); });
+    }
+
+    document.getElementById("banner-sample").classList.toggle("show", source === "sample");
+    var noneBanner = document.getElementById("banner-none");
+    noneBanner.classList.toggle("show", source === "none");
+    if (source === "none") {
+      noneBanner.textContent = window.location.protocol === "file:"
+        ? "CAN'T READ DATA.JSON FROM A FILE OPENED DIRECTLY — browsers block local files reading local files. Ask Claude to serve this folder, or deploy it privately. See dashboard README."
+        : "NO DATA — data.json and sample-data.json are both missing.";
+    }
+
+    if (!data) {
+      document.getElementById("footer-note").textContent = "No data.";
+      renderVolumeChart([], "");
+      return;
+    }
+
+    var r = data.readiness || {};
+    var verdict = r.verdict || null;
+    var score = (r.score === undefined) ? null : r.score;
+    var vBlock = document.getElementById("verdict-block");
+    vBlock.className = "verdict-block-big" + (verdict ? " v-" + verdict.toLowerCase() : "");
+    document.getElementById("verdict-text").textContent = verdict || "NO DATA";
+    renderVerdictShape(verdict);
+    document.getElementById("score-num").innerHTML = dashIfNull(score);
+    document.getElementById("verdict-reason").textContent = r.reason || "No reason recorded.";
+
+    var sources = r.sources || {};
+    var sourceDefs = [
+      ["whoop_recovery", "Whoop", "%"],
+      ["oura_readiness", "Oura", "%"],
+      ["garmin_readiness", "Garmin", "%"],
+      ["sleep_hours", "Sleep", "h"],
+      ["hrv_ms", "HRV", "ms"],
+      ["resting_hr", "RHR", "bpm"]
+    ];
+    document.getElementById("sources-grid").innerHTML = sourceDefs.map(function (d) {
+      var key = d[0], label = d[1], unit = d[2];
+      var v = sources[key];
+      var display = (v === null || v === undefined) ? '<span class="v dim">—</span>' : '<span class="v num">' + esc(v) + unit + "</span>";
+      return '<div class="split-cell">' + display + '<div class="l">' + label + "</div></div>";
+    }).join("");
+
+    var t = data.today || {};
+    document.getElementById("today-title").textContent = t.title || "—";
+    document.getElementById("today-type").textContent = t.type ? t.type.toUpperCase() : "—";
+    var watchFlag = document.getElementById("watch-flag");
+    if (t.pushed_to_watch === true) {
+      watchFlag.className = "watch-flag";
+      watchFlag.textContent = "On watch";
+    } else if (t.pushed_to_watch === false) {
+      watchFlag.className = "watch-flag off";
+      watchFlag.textContent = "Not pushed";
+    } else {
+      watchFlag.className = "watch-flag off";
+      watchFlag.textContent = "Unknown";
+    }
+    document.getElementById("today-stats").innerHTML =
+      '<div class="split-cell"><div class="v">' + dashIfNull(t.duration_min) + '</div><div class="l">Min</div></div>' +
+      '<div class="split-cell"><div class="v">' + dashIfNull(t.distance_km) + '</div><div class="l">Km</div></div>' +
+      '<div class="split-cell"><div class="v" style="font-size:0.95rem;">' + dashIfNull(t.intensity) + '</div><div class="l">Intensity</div></div>';
+
+    var structureList = document.getElementById("structure-list");
+    if (Array.isArray(t.structure) && t.structure.length) {
+      structureList.innerHTML = t.structure.map(function (step) {
+        return "<li>" + esc(step) + "</li>";
+      }).join("");
+    } else {
+      structureList.innerHTML = '<li><span class="dash">No structure provided.</span></li>';
+    }
+    document.getElementById("today-purpose").textContent = t.purpose || "—";
+    document.getElementById("today-rationale").textContent = t.rationale || "—";
+
+    var l = data.load || {};
+    var ratio = (l.ratio === undefined) ? null : l.ratio;
+    document.getElementById("ratio-num").innerHTML = dashIfNull(ratio, function (v) { return v.toFixed(2); });
+    var bandTag = document.getElementById("band-tag");
+    if (l.band) {
+      bandTag.textContent = l.band.toUpperCase();
+      bandTag.className = "load-band-tag lb-" + l.band;
+    } else {
+      bandTag.textContent = "—";
+      bandTag.className = "load-band-tag";
+    }
+    var marker = document.getElementById("band-marker");
+    if (ratio !== null) {
+      var pct = Math.max(0, Math.min(100, (ratio / 2) * 100));
+      marker.style.left = pct + "%";
+      marker.style.display = "block";
+    } else {
+      marker.style.display = "none";
+    }
+    document.getElementById("acute-num").innerHTML = dashIfNull(l.acute_7d);
+    document.getElementById("chronic-num").innerHTML = dashIfNull(l.chronic_28d);
+    var trendWord = l.trend === "up" ? "▲ UP" : l.trend === "down" ? "▼ DOWN" : l.trend === "flat" ? "= FLAT" : null;
+    document.getElementById("trend-val").innerHTML = trendWord || '<span class="dash">—</span>';
+
+    renderVolumeChart((data.volume && data.volume.weeks) || [], (data.volume && data.volume.unit) || "");
+
+    var race = data.race || {};
+    document.getElementById("race-days").innerHTML = dashIfNull(race.days_out);
+    document.getElementById("race-name").textContent = race.name || "No race set";
+    document.getElementById("race-date").textContent = race.date ? fmtDate(race.date) + " " + race.date.split("-")[0] : "—";
+    document.getElementById("race-block").textContent = race.block || "—";
+
+    var tbody = document.getElementById("recent-tbody");
+    var recent = Array.isArray(data.recent) ? data.recent : [];
+    if (recent.length) {
+      tbody.innerHTML = recent.map(function (s) {
+        var stats2 = [];
+        if (s.duration_min != null) stats2.push(s.duration_min + "min");
+        if (s.distance_km != null) stats2.push(s.distance_km + "km");
+        var rows = '<tr><td class="num">' + fmtDate(s.date) + '</td><td>' + esc(s.title || "—") + '</td><td class="num">' + esc((s.type || "—").toUpperCase()) + '</td><td class="num">' + (stats2.length ? esc(stats2.join(" / ")) : '<span class="dash">—</span>') + "</td></tr>";
+        if (s.note) {
+          rows += '<tr class="recent-note-row"><td></td><td colspan="3">' + esc(s.note) + "</td></tr>";
+        }
+        return rows;
+      }).join("");
+    } else {
+      tbody.innerHTML = '<tr><td colspan="4"><span class="dash">No recent sessions logged.</span></td></tr>';
+    }
+
+    var status = data.status || {};
+    var connectors = status.connectors || {};
+    var strip = document.getElementById("connector-strip");
+    var keys = Object.keys(connectors);
+    if (keys.length) {
+      strip.innerHTML = keys.map(function (k) {
+        var v = connectors[k] || "not_configured";
+        return '<span class="connector-tag ' + esc(v) + '"><span class="dot"></span>' + esc(k) + " " + esc(v.replace("_", " ")) + "</span>";
+      }).join("");
+    } else {
+      strip.innerHTML = '<span class="dash">No connector data.</span>';
+    }
+    var errEl = document.getElementById("last-error");
+    if (status.last_error) {
+      errEl.style.display = "block";
+      errEl.textContent = "LAST ERROR: " + status.last_error;
+    } else {
+      errEl.style.display = "none";
+    }
+
+    var gen = data.generated_at ? new Date(data.generated_at) : null;
+    var athleteName = (data.athlete && data.athlete.name) || "ATHLETE";
+    document.getElementById("footer-note").textContent =
+      (gen ? "Generated " + gen.toLocaleString() : "Generation time unknown") + " — " + athleteName.toUpperCase();
+
+    if (source === "sample") {
+      document.getElementById("banner-sample-detail").textContent = "showing sample-data.json.";
+    }
+  }
+
+  function renderVolumeChart(weeks, unit) {
+    var svg = document.getElementById("vol-svg");
+    var W = 560, H = 220, padL = 6, padR = 6, padB = 26, padT = 14;
+    if (!weeks.length) {
+      svg.innerHTML = '<text x="' + (W / 2) + '" y="' + (H / 2) + '" text-anchor="middle" fill="var(--ink-faint)" font-family="var(--font-mono)" font-size="12">NO VOLUME DATA</text>';
+      return;
+    }
+    var last = weeks.slice(-12);
+    var maxVal = Math.max.apply(null, last.map(function (w) { return w.value || 0; })) || 1;
+    var n = last.length;
+    var barGap = 6;
+    var barW = (W - padL - padR - barGap * (n - 1)) / n;
+    var chartH = H - padT - padB;
+    var labelEvery = n > 8 ? 2 : 1;
+
+    // finish-line style guide lines at 25/50/75/100%
+    var guides = [0.25, 0.5, 0.75, 1].map(function (f) {
+      var y = padT + chartH * (1 - f);
+      return '<line class="vol-guide" x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '"/>';
+    }).join("");
+
+    var bars = last.map(function (w, i) {
+      var x = padL + i * (barW + barGap);
+      var hasVal = w.value !== null && w.value !== undefined;
+      var showLabel = (i % labelEvery === 0) || i === n - 1;
+      var label = (w.week_start || "").slice(5);
+      var lbl = showLabel
+        ? '<text class="vol-label" x="' + (x + barW / 2) + '" y="' + (H - 8) + '" text-anchor="middle">' + esc(label) + "</text>"
+        : "";
+      if (!hasVal) {
+        var slotY = padT + chartH - 10;
+        return '<rect class="vol-bar-missing" x="' + x + '" y="' + slotY + '" width="' + barW + '" height="10" rx="2"/>' +
+          '<text class="vol-missing-label" x="' + (x + barW / 2) + '" y="' + (slotY - 5) + '" text-anchor="middle">—</text>' + lbl;
+      }
+      var val = w.value;
+      var h = (val / maxVal) * chartH;
+      var y = padT + (chartH - h);
+      var rect = w.projected
+        ? '<rect class="vol-bar-projected" x="' + (x + 1) + '" y="' + y + '" width="' + (barW - 2) + '" height="' + Math.max(h, 2) + '"/>'
+        : '<rect class="vol-bar-fill" x="' + x + '" y="' + y + '" width="' + barW + '" height="' + Math.max(h, 2) + '"/>';
+      var valLbl = '<text class="vol-value-label" x="' + (x + barW / 2) + '" y="' + (y - 5) + '" text-anchor="middle">' + esc(val) + "</text>";
+      return rect + lbl + valLbl;
+    }).join("");
+
+    svg.innerHTML = guides + bars;
+    svg.setAttribute("aria-label", "Weekly volume in " + (unit || "units") + " for the last " + n + " weeks, max " + maxVal);
+  }
+
+  loadData().then(render).catch(function () {
+    render({ data: null, source: "none" });
+  });
+})();
+</script>
+</body>
+</html>

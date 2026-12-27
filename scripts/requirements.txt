@@ -1,0 +1,5 @@
+# Athlete OS read-only Garmin Personal API + Oura/WHOOP OAuth.
+# All provider HTTP uses the Python standard library. No unofficial
+# garminconnect or consumer login dependency is installed.
+# Python dotenv handles quoting/escaping in local .env; fallback in common.py.
+python-dotenv>=1.0.1

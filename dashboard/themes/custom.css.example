@@ -1,0 +1,28 @@
+/* custom.css.example
+   Every theme's index.html loads a "custom.css" file from its own folder,
+   last, after the theme's built-in styles. That file does not exist until
+   you (or Claude, on your behalf) create it, so nothing loads by default
+   and nothing in a theme's index.html ever needs to change.
+
+   To use this: ask Claude to copy this file into your chosen theme's
+   folder as "custom.css", for example dashboard/themes/coach-card/custom.css,
+   then edit the values below. That file is gitignored, a kit update never
+   touches it and never overwrites it.
+
+   Because custom.css loads after the theme's own styles, any rule you write
+   here wins over the theme default for the same selector. You do not need
+   to touch index.html itself. */
+
+:root {
+  /* Override the theme's accent color. Most themes use --accent, the
+     terminal theme uses --signal instead, check the theme's own :root
+     block near the top of its index.html if a color does not change. */
+  --accent: #2f6f4f;
+}
+
+/* Hide a panel you do not want to see. This id is real in the coach-card
+   theme (the recent sessions list). Check your own theme's index.html for
+   the id or class you actually want to hide, names differ per theme. */
+#recent-list {
+  display: none;
+}

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  com.athleteos.daily.plist — macOS launchd agent for the daily review-only draft run.
+
+  Runs scripts/daily_run.sh every morning at 6:00am local time. If the Mac
+  is asleep at 6am, launchd runs it at next wake instead of skipping it —
+  see docs/scheduling.md for how to confirm this actually happened.
+
+  BEFORE INSTALLING: replace every __KIT_PATH__ below with the absolute
+  path to wherever you cloned this kit, e.g. /path/to/athlete-os.
+  Ask Claude to do this substitution for you — don't hand-edit XML unless
+  you want to.
+
+  Install:
+    cp com.athleteos.daily.plist ~/Library/LaunchAgents/
+    launchctl load ~/Library/LaunchAgents/com.athleteos.daily.plist
+
+  Uninstall:
+    launchctl unload ~/Library/LaunchAgents/com.athleteos.daily.plist
+    rm ~/Library/LaunchAgents/com.athleteos.daily.plist
+
+  See docs/scheduling.md for the full walkthrough, gotchas (Full Disk
+  Access, login items, minimal PATH), and how to verify it actually fired.
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.athleteos.daily</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>__KIT_PATH__/scripts/daily_run.sh</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>__KIT_PATH__</string>
+
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>6</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+    </dict>
+
+    <key>StandardOutPath</key>
+    <string>__KIT_PATH__/logs/daily-run.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>__KIT_PATH__/logs/daily-run-error.log</string>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    </dict>
+
+    <key>RunAtLoad</key>
+    <false/>
+</dict>
+</plist>

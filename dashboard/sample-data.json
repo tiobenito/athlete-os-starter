@@ -1,0 +1,58 @@
+{
+  "schema_version": "1",
+  "generated_at": "2026-07-24T06:02:00-07:00",
+  "athlete": { "name": "Sample Athlete", "sport": "running", "units": "metric" },
+  "readiness": {
+    "verdict": "GO",
+    "score": 78,
+    "reason": "8h sleep, HRV in range, yesterday easy",
+    "sources": { "whoop_recovery": 78, "oura_readiness": null, "garmin_readiness": 72, "sleep_hours": 7.9, "hrv_ms": 62, "resting_hr": 48 }
+  },
+  "today": {
+    "title": "Tempo 8km",
+    "type": "tempo",
+    "duration_min": 55,
+    "distance_km": 12.0,
+    "intensity": "Zone 3-4",
+    "structure": ["15min easy warmup", "8km @ 4:30/km", "10min cooldown"],
+    "purpose": "Threshold development, race-pace feel",
+    "rationale": "Recovery is green and last hard session was 3 days ago",
+    "pushed_to_watch": true
+  },
+  "load": {
+    "acute_7d": 412,
+    "chronic_28d": 380,
+    "ratio": 1.08,
+    "band": "optimal",
+    "trend": "up"
+  },
+  "volume": {
+    "unit": "km",
+    "weeks": [
+      { "week_start": "2026-05-04", "value": 32.1, "projected": false },
+      { "week_start": "2026-05-11", "value": 35.4, "projected": false },
+      { "week_start": "2026-05-18", "value": 38.7, "projected": false },
+      { "week_start": "2026-05-25", "value": 28.0, "projected": false },
+      { "week_start": "2026-06-01", "value": 40.2, "projected": false },
+      { "week_start": "2026-06-08", "value": 43.5, "projected": false },
+      { "week_start": "2026-06-15", "value": 46.8, "projected": false },
+      { "week_start": "2026-06-22", "value": 33.5, "projected": false },
+      { "week_start": "2026-06-29", "value": 48.0, "projected": false },
+      { "week_start": "2026-07-06", "value": 51.2, "projected": false },
+      { "week_start": "2026-07-13", "value": 54.6, "projected": false },
+      { "week_start": "2026-07-20", "value": 41.0, "projected": true }
+    ]
+  },
+  "race": { "name": "Coastal Half", "date": "2026-10-18", "days_out": 86, "block": "Base 2" },
+  "recent": [
+    { "date": "2026-07-23", "title": "Easy 8km", "type": "easy", "duration_min": 44, "distance_km": 8.1, "note": "Legs flat but HR normal — fine." },
+    { "date": "2026-07-21", "title": "Long run 18km", "type": "long", "duration_min": 104, "distance_km": 18.0, "note": "Negative split, felt strong through the last 5k." },
+    { "date": "2026-07-19", "title": "Intervals 6x800m", "type": "intervals", "duration_min": 48, "distance_km": 10.2, "note": "Splits held under 3:10, last rep faded slightly — normal." },
+    { "date": "2026-07-17", "title": "Recovery 5km", "type": "recovery", "duration_min": 30, "distance_km": 5.0, "note": "Kept it easy on purpose after Tuesday's intervals." },
+    { "date": "2026-07-15", "title": "Tempo 10km", "type": "tempo", "duration_min": 58, "distance_km": 10.0, "note": "Good tempo feel, slightly better pace than last time at same HR." }
+  ],
+  "status": {
+    "connectors": { "strava": "ok", "garmin": "ok", "whoop": "ok", "oura": "not_configured", "apple_health": "stale" },
+    "last_error": null
+  }
+}

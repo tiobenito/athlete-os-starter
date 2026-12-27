@@ -1,0 +1,27 @@
+# Athlete OS Kit — example crontab (Linux/VPS, Tier A)
+#
+# For most Linux/VPS setups, prefer the systemd timer instead
+# (athlete-os-daily.service + .timer) — it catches up on a missed run and
+# gives you structured logs via journalctl. Use cron if you don't have
+# systemd user units available, or you just want the simplest thing.
+#
+# Install: crontab -e, then paste the lines below (after editing the path).
+# Remove:  crontab -e, delete the lines.
+# Check it's installed: crontab -l
+#
+# THE TWO THINGS THAT BITE EVERYONE WITH CRON:
+#   1. Cron's PATH is minimal — it does NOT load your .bashrc/.zshrc, so
+#      "python3" or "bash" alone may not resolve. Use full absolute paths
+#      for every binary, as below.
+#   2. No shell profile is loaded — any env vars, aliases, or pyenv/conda
+#      activation you rely on in a normal terminal do not apply here.
+#      daily_run.sh should not depend on any of that; if it needs env
+#      vars, they should come from .env, which the script loads itself.
+#
+# Replace /path/to/athlete-os with your actual install path before use.
+
+# Daily coach run — 6:00am every day
+0 6 * * * /bin/bash /path/to/athlete-os/scripts/daily_run.sh >> /path/to/athlete-os/logs/daily-run.log 2>&1
+
+
+# Weekly review is on demand in your Claude Project; no automated weekly job.

@@ -1,0 +1,741 @@
+<!--
+  Athlete OS — theme: "editorial"
+  Design intent: the morning read, not the dashboard. Print-inspired layout for
+  the athlete who wants a calm briefing rather than an instrument panel — a
+  large serif display face, a masthead, a big lead "story" (today's session),
+  generous margins, a two/three-column body below the fold, and quiet
+  secondary charts. Color is a single restrained accent used sparingly. Should
+  feel like the front page of a well-set training journal, not an app screen.
+-->
+<meta charset="UTF-8" />
+<title>The Daily Split</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root {
+    --paper: #f7f4ec;
+    --paper-raised: #efe9db;
+    --ink: #201c14;
+    --ink-soft: #57503f;
+    --ink-faint: #9a917c;
+    --rule: #d9d1bc;
+    --accent: #8a3324;
+    --accent-soft: #c98470;
+    --go: #3f6b3a;
+    --caution: #8a3324;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
+    --sans: "Avenir Next", "Century Gothic", Futura, "Trebuchet MS", sans-serif;
+  }
+  :root[data-theme="dark"] {
+    --paper: #171410;
+    --paper-raised: #1f1b15;
+    --ink: #ece5d4;
+    --ink-soft: #b9ae95;
+    --ink-faint: #746a56;
+    --rule: #3a3226;
+    --accent: #d98a6f;
+    --accent-soft: #8a5240;
+    --go: #7fb377;
+    --caution: #d98a6f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #171410;
+      --paper-raised: #1f1b15;
+      --ink: #ece5d4;
+      --ink-soft: #b9ae95;
+      --ink-faint: #746a56;
+      --rule: #3a3226;
+      --accent: #d98a6f;
+      --accent-soft: #8a5240;
+      --go: #7fb377;
+      --caution: #d98a6f;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--serif);
+    overflow-x: hidden;
+  }
+  body { padding-bottom: 64px; }
+  a { color: var(--accent); }
+  ::selection { background: var(--accent-soft); color: var(--paper); }
+
+  .page { max-width: 760px; margin: 0 auto; padding: 0 22px; }
+
+  .sample-banner {
+    background: var(--accent);
+    color: var(--paper);
+    font-family: var(--sans);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: center;
+    padding: 6px 12px;
+  }
+
+  /* masthead */
+  .masthead {
+    padding: 28px 0 14px;
+    border-bottom: 3px double var(--ink);
+    text-align: center;
+  }
+  .masthead .kicker {
+    font-family: var(--sans);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .masthead h1 {
+    font-size: clamp(34px, 9vw, 52px);
+    font-weight: 400;
+    margin: 6px 0 10px;
+    letter-spacing: 0.01em;
+  }
+  .masthead .dateline {
+    font-family: var(--sans);
+    font-size: 11px;
+    color: var(--ink-soft);
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .theme-toggle {
+    background: none;
+    border: 1px solid var(--rule);
+    color: var(--ink-soft);
+    font-family: var(--sans);
+    font-size: 10.5px;
+    letter-spacing: 0.05em;
+    padding: 3px 9px;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+  .theme-toggle:hover { border-color: var(--ink-soft); color: var(--ink); }
+  .theme-toggle:focus-visible, a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* readiness strap — a headline band under the masthead */
+  .strap {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--rule);
+    flex-wrap: wrap;
+  }
+  .strap .verdict {
+    font-family: var(--sans);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border: 1.5px solid currentColor;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .strap .verdict.go { color: var(--go); }
+  .strap .verdict.easy { color: var(--accent); }
+  .strap .verdict.caution { color: var(--caution); }
+  .strap .score { font-size: 20px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .strap .score strong { color: var(--ink); font-size: 26px; }
+  .strap .reason { font-family: var(--sans); font-size: 13px; color: var(--ink-soft); flex: 1; min-width: 220px; }
+
+  /* lead story: today's session */
+  .lead { padding: 26px 0; border-bottom: 1px solid var(--rule); }
+  .lead .eyebrow {
+    font-family: var(--sans);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .lead h2 {
+    font-size: clamp(26px, 6vw, 38px);
+    font-weight: 400;
+    margin: 0 0 10px;
+    line-height: 1.12;
+  }
+  .lead .dek {
+    font-family: var(--sans);
+    font-size: 14px;
+    color: var(--ink-soft);
+    margin: 0 0 16px;
+    max-width: 46ch;
+  }
+  .lead-meta {
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--ink-soft);
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .watch-note {
+    font-family: var(--sans);
+    font-size: 11.5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--go);
+    margin-bottom: 16px;
+  }
+  .watch-note.off { color: var(--ink-faint); }
+  .watch-note .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .lead-body { display: grid; grid-template-columns: 1fr; gap: 18px; }
+  @media (min-width: 560px) { .lead-body { grid-template-columns: 1.3fr 1fr; } }
+  .structure-col ol { margin: 0; padding-left: 22px; }
+  .structure-col li { margin-bottom: 6px; }
+  .structure-col .label, .rationale-col .label {
+    font-family: var(--sans);
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 8px;
+    display: block;
+  }
+  .rationale-col p { margin: 0 0 12px; font-size: 14.5px; }
+  .rationale-col p:last-child { margin-bottom: 0; }
+  .rationale-col .small-label {
+    font-family: var(--sans);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  /* two-column below the fold: load + volume, race */
+  .below-fold {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  @media (min-width: 620px) {
+    .below-fold { grid-template-columns: 1fr 1px 1fr; }
+  }
+  .col { padding: 22px 0; }
+  .col-divider { background: var(--rule); }
+  @media (min-width: 620px) {
+    .col:first-child { padding-right: 22px; }
+    .col:last-child { padding-left: 22px; }
+  }
+  .col h3 {
+    font-family: var(--sans);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin: 0 0 12px;
+    font-weight: 500;
+  }
+
+  .load-line { font-family: var(--sans); font-size: 13px; color: var(--ink-soft); display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .load-line strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .ratio-track {
+    position: relative;
+    height: 8px;
+    background: var(--paper-raised);
+    border-radius: 4px;
+    margin: 14px 0 6px;
+  }
+  .ratio-track .zone { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+  .ratio-track .zone.optimal { left: 40%; width: 25%; background: color-mix(in srgb, var(--go) 30%, transparent); }
+  .ratio-track .pin {
+    position: absolute;
+    top: -4px;
+    width: 3px;
+    height: 16px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+  .ratio-caption { font-family: var(--sans); font-size: 11.5px; color: var(--ink-soft); }
+  .ratio-caption strong { color: var(--ink); }
+
+  .vol-chart { width: 100%; height: 90px; display: block; overflow: visible; margin-top: 8px; }
+  .vol-caption { font-family: var(--sans); font-size: 11px; color: var(--ink-faint); margin-top: 6px; }
+
+  .race-figure { display: flex; align-items: baseline; gap: 12px; }
+  .race-days { font-size: 46px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .race-days .unit { font-family: var(--sans); font-size: 11px; color: var(--ink-faint); display: block; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .race-text { font-family: var(--sans); font-size: 13px; color: var(--ink-soft); }
+  .race-text .name { font-family: var(--serif); font-size: 17px; color: var(--ink); display: block; margin-bottom: 3px; }
+
+  /* recent log — set like a results column */
+  .log-section { padding: 24px 0; border-bottom: 1px solid var(--rule); }
+  .log-section h3 {
+    font-family: var(--sans);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin: 0 0 12px;
+    font-weight: 500;
+  }
+  .log-entry {
+    display: grid;
+    grid-template-columns: 78px 1fr auto;
+    gap: 4px 14px;
+    padding: 10px 0;
+    border-top: 1px solid var(--rule);
+    align-items: baseline;
+  }
+  .log-entry:first-of-type { border-top: none; }
+  .log-date { font-family: var(--sans); font-size: 11px; color: var(--ink-faint); }
+  .log-main .title { font-size: 15.5px; }
+  .log-main .note { font-family: var(--sans); font-size: 12.5px; color: var(--ink-soft); margin-top: 2px; }
+  .log-nums { font-family: var(--sans); font-size: 11.5px; color: var(--ink-soft); text-align: right; white-space: nowrap; }
+  .log-type-tag { font-family: var(--sans); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+
+  /* connector masthead-foot strip */
+  .conn-section { padding: 20px 0; }
+  .conn-section h3 {
+    font-family: var(--sans);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin: 0 0 12px;
+    font-weight: 500;
+  }
+  .conn-row { display: flex; flex-wrap: wrap; gap: 10px 22px; font-family: var(--sans); }
+  .conn-entry { display: flex; align-items: center; gap: 7px; font-size: 12px; }
+  .conn-entry .dot { width: 7px; height: 7px; border-radius: 50%; }
+  .conn-entry .dot.ok { background: var(--go); }
+  .conn-entry .dot.stale { background: var(--accent-soft); }
+  .conn-entry .dot.error { background: var(--caution); }
+  .conn-entry .dot.not_configured { background: var(--ink-faint); }
+  .conn-entry .name { text-transform: capitalize; color: var(--ink); }
+  .conn-entry .stat { color: var(--ink-faint); }
+
+  .null-val { color: var(--ink-faint); font-style: normal; }
+  .colophon {
+    font-family: var(--sans);
+    font-size: 10.5px;
+    color: var(--ink-faint);
+    text-align: center;
+    padding-top: 18px;
+  }
+</style>
+<link rel="stylesheet" href="custom.css">
+
+<div class="sample-banner" id="sampleBanner" hidden>
+  showing sample data — no data.json found yet
+</div>
+
+<div class="page">
+  <header class="masthead">
+    <div class="kicker">the personal training record of</div>
+    <h1 id="athleteName">—</h1>
+    <div class="dateline">
+      <span id="genDate">—</span>
+      <span id="athleteSport">—</span>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle color theme">mode: auto</button>
+    </div>
+  </header>
+
+  <div class="strap">
+    <span class="verdict" id="verdictTag"><span id="verdictText">—</span></span>
+    <span class="score">score <strong id="scoreNum">—</strong>/100</span>
+    <span class="reason" id="readinessReason">—</span>
+  </div>
+
+  <section class="lead">
+    <div class="eyebrow" id="todayTypeLabel">today's session</div>
+    <h2 id="todayTitle">—</h2>
+    <p class="dek" id="todayPurpose">—</p>
+    <div class="lead-meta" id="todayMeta"></div>
+    <div class="watch-note" id="watchNote"><span class="dot"></span><span id="watchNoteText">—</span></div>
+    <div class="lead-body">
+      <div class="structure-col">
+        <span class="label">the workout</span>
+        <ol id="structureList"></ol>
+      </div>
+      <div class="rationale-col">
+        <span class="small-label">why today</span>
+        <p id="todayRationale">—</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="below-fold">
+    <div class="col">
+      <h3>training load</h3>
+      <div class="load-line"><span>acute (7d)</span><strong id="loadAcute">—</strong></div>
+      <div class="load-line"><span>chronic (28d, avg/wk)</span><strong id="loadChronic">—</strong></div>
+      <div class="load-line"><span>trend</span><strong id="loadTrend">—</strong></div>
+      <div class="ratio-track" role="img" aria-label="Acute to chronic training load ratio">
+        <div class="zone optimal"></div>
+        <div class="pin" id="ratioPin"></div>
+      </div>
+      <div class="ratio-caption">ratio <strong id="ratioVal">—</strong> · <strong id="ratioBand">—</strong> zone</div>
+
+      <h3 style="margin-top:22px;">weekly volume</h3>
+      <svg class="vol-chart" id="volChart" viewBox="0 0 340 90" preserveAspectRatio="none" role="img" aria-label="Weekly training volume"></svg>
+      <div class="vol-caption">solid = completed · outline = week in progress</div>
+    </div>
+    <div class="col-divider"></div>
+    <div class="col">
+      <h3>next race</h3>
+      <div class="race-figure">
+        <div class="race-days"><span id="raceDays">—</span><span class="unit">days out</span></div>
+        <div class="race-text">
+          <span class="name" id="raceName">—</span>
+          <span id="raceDate">—</span> · block <span id="raceBlock">—</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="log-section">
+    <h3>recent sessions</h3>
+    <div id="logList"></div>
+  </section>
+
+  <section class="conn-section">
+    <h3>data sources</h3>
+    <div class="conn-row" id="connRow"></div>
+    <p class="colophon" id="lastError"></p>
+  </section>
+</div>
+
+<script src="../../freshness.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var TYPE_LABEL = {
+    easy: "easy run", long: "long run", tempo: "tempo run", intervals: "interval session",
+    recovery: "recovery run", rest: "rest day", race: "race day", strength: "strength session", cross: "cross training"
+  };
+
+  function el(id) { return document.getElementById(id); }
+  function fmtNum(v, digits) {
+    if (v === null || v === undefined) return null;
+    return v.toFixed(digits);
+  }
+  function nullSpan(text) {
+    var s = document.createElement("span");
+    s.className = "null-val";
+    s.textContent = text || "—";
+    return s;
+  }
+  function setText(id, val, fallback) {
+    var n = el(id);
+    n.textContent = "";
+    if (val === null || val === undefined || val === "") {
+      n.appendChild(nullSpan(fallback));
+    } else {
+      n.textContent = val;
+    }
+  }
+
+  function applyTheme(mode) {
+    if (mode === "light" || mode === "dark") {
+      document.documentElement.setAttribute("data-theme", mode);
+    } else {
+      document.documentElement.removeAttribute("data-theme");
+    }
+    el("themeToggle").textContent = "mode: " + (mode || "auto");
+  }
+
+  function initThemeToggle() {
+    var stored = null;
+    try { stored = localStorage.getItem("athlete-os-theme"); } catch (e) {}
+    applyTheme(stored);
+    el("themeToggle").addEventListener("click", function () {
+      var cur = null;
+      try { cur = localStorage.getItem("athlete-os-theme"); } catch (e) {}
+      var next = cur === "dark" ? "light" : cur === "light" ? null : "dark";
+      try {
+        if (next) localStorage.setItem("athlete-os-theme", next);
+        else localStorage.removeItem("athlete-os-theme");
+      } catch (e) {}
+      applyTheme(next);
+    });
+  }
+
+  function renderStrap(r) {
+    r = r || {};
+    var tag = el("verdictTag");
+    var v = r.verdict || null;
+    tag.className = "verdict " + (v ? v.toLowerCase() : "");
+    var shapeMap = { GO: "▲ go", EASY: "● easy", CAUTION: "■ caution" };
+    el("verdictText").textContent = v ? (shapeMap[v] || v) : "no data";
+
+    var score = el("scoreNum");
+    score.textContent = (r.score !== null && r.score !== undefined) ? r.score : "";
+    if (r.score === null || r.score === undefined) { score.textContent = ""; score.appendChild(nullSpan("—")); }
+
+    setText("readinessReason", r.reason, "no reason given");
+  }
+
+  function renderLead(t) {
+    t = t || {};
+    el("todayTypeLabel").textContent = t.type ? (TYPE_LABEL[t.type] || t.type) : "today's session";
+    setText("todayTitle", t.title, "no session scheduled");
+    setText("todayPurpose", t.purpose, "no purpose given");
+    setText("todayRationale", t.rationale, "no rationale given");
+
+    var meta = el("todayMeta");
+    meta.innerHTML = "";
+    var parts = [];
+    if (t.duration_min !== null && t.duration_min !== undefined) parts.push(t.duration_min + " min");
+    if (t.distance_km !== null && t.distance_km !== undefined) parts.push(fmtNum(t.distance_km, 1) + " km");
+    if (t.intensity) parts.push(t.intensity);
+    if (!parts.length) { meta.appendChild(nullSpan("no details given")); }
+    else { meta.textContent = parts.join("  ·  "); }
+
+    var watch = el("watchNote");
+    var wt = el("watchNoteText");
+    if (t.pushed_to_watch) {
+      watch.classList.remove("off");
+      wt.textContent = "pushed to your watch";
+    } else {
+      watch.classList.add("off");
+      wt.textContent = "not pushed to watch";
+    }
+
+    var list = el("structureList");
+    list.innerHTML = "";
+    var steps = Array.isArray(t.structure) ? t.structure : [];
+    if (!steps.length) {
+      var li = document.createElement("li");
+      li.appendChild(nullSpan("no structure given"));
+      list.appendChild(li);
+    } else {
+      steps.forEach(function (step) {
+        var li = document.createElement("li");
+        li.textContent = step;
+        list.appendChild(li);
+      });
+    }
+  }
+
+  function renderLoad(l) {
+    l = l || {};
+    setText("loadAcute", (l.acute_7d !== null && l.acute_7d !== undefined) ? fmtNum(l.acute_7d, 0) : null, "—");
+    setText("loadChronic", (l.chronic_28d !== null && l.chronic_28d !== undefined) ? fmtNum(l.chronic_28d, 0) : null, "—");
+    setText("loadTrend", l.trend, "—");
+
+    var pin = el("ratioPin");
+    var ratio = l.ratio;
+    if (ratio === null || ratio === undefined) {
+      pin.style.display = "none";
+    } else {
+      pin.style.display = "block";
+      var pct = Math.max(0, Math.min(1, ratio / 2)) * 100;
+      pin.style.left = "calc(" + pct + "% - 1.5px)";
+    }
+    setText("ratioVal", (ratio !== null && ratio !== undefined) ? fmtNum(ratio, 2) : null, "—");
+    setText("ratioBand", l.band, "unknown");
+  }
+
+  function renderVolume(v) {
+    var svg = el("volChart");
+    svg.innerHTML = "";
+    var weeks = (v && Array.isArray(v.weeks)) ? v.weeks : [];
+    var unit = (v && v.unit) || "";
+    if (!weeks.length) {
+      var t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      t.setAttribute("x", "8"); t.setAttribute("y", "45");
+      t.setAttribute("fill", "var(--ink-faint)"); t.setAttribute("font-size", "11");
+      t.textContent = "no volume history";
+      svg.appendChild(t);
+      return;
+    }
+    var W = 340, H = 90, padBottom = 16, padTop = 4;
+    var values = weeks.map(function (w) { return w.value || 0; });
+    var max = Math.max.apply(null, values.concat([1]));
+    var n = weeks.length;
+    var gap = 4;
+    var barW = (W - gap * (n - 1)) / n;
+    var chartH = H - padTop - padBottom;
+
+    weeks.forEach(function (w, i) {
+      var x = i * (barW + gap);
+      var hasVal = w.value !== null && w.value !== undefined;
+      var val = hasVal ? w.value : 0;
+      var h = max > 0 ? (val / max) * chartH : 0;
+      var y = padTop + (chartH - h);
+      var title = document.createElementNS("http://www.w3.org/2000/svg", "title");
+      title.textContent = w.week_start + ": " + (hasVal ? val + unit : "no data") + (w.projected ? " (in progress)" : "");
+
+      if (!hasVal) {
+        var dash = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        dash.setAttribute("x", x.toFixed(1));
+        dash.setAttribute("y", (padTop + chartH - 1.5).toFixed(1));
+        dash.setAttribute("width", barW.toFixed(1));
+        dash.setAttribute("height", "1.5");
+        dash.setAttribute("fill", "var(--ink-faint)");
+        dash.appendChild(title);
+        svg.appendChild(dash);
+      } else {
+        var rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        rect.setAttribute("x", x.toFixed(1));
+        rect.setAttribute("y", y.toFixed(1));
+        rect.setAttribute("width", barW.toFixed(1));
+        rect.setAttribute("height", Math.max(h, 1).toFixed(1));
+        rect.setAttribute("rx", "1");
+        if (w.projected) {
+          rect.setAttribute("fill", "none");
+          rect.setAttribute("stroke", "var(--accent)");
+          rect.setAttribute("stroke-width", "1.5");
+        } else {
+          rect.setAttribute("fill", "var(--accent-soft)");
+        }
+        rect.appendChild(title);
+        svg.appendChild(rect);
+      }
+    });
+
+    var baseline = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    baseline.setAttribute("x1", "0"); baseline.setAttribute("x2", String(W));
+    baseline.setAttribute("y1", String(H - padBottom + 6)); baseline.setAttribute("y2", String(H - padBottom + 6));
+    baseline.setAttribute("stroke", "var(--rule)"); baseline.setAttribute("stroke-width", "1");
+    svg.appendChild(baseline);
+  }
+
+  function renderRace(r) {
+    if (!r) {
+      setText("raceDays", null, "—");
+      setText("raceName", null, "no race scheduled");
+      setText("raceDate", null, "");
+      setText("raceBlock", null, "—");
+      return;
+    }
+    setText("raceDays", (r.days_out !== null && r.days_out !== undefined) ? String(r.days_out) : null, "—");
+    setText("raceName", r.name, "no race scheduled");
+    setText("raceDate", r.date, "");
+    setText("raceBlock", r.block, "—");
+  }
+
+  function renderRecent(list) {
+    var container = el("logList");
+    container.innerHTML = "";
+    if (!Array.isArray(list) || !list.length) {
+      var p = document.createElement("p");
+      p.style.fontFamily = "var(--sans)";
+      p.style.fontSize = "13px";
+      p.appendChild(nullSpan("no sessions logged yet"));
+      container.appendChild(p);
+      return;
+    }
+    list.forEach(function (s) {
+      var row = document.createElement("div");
+      row.className = "log-entry";
+
+      var date = document.createElement("div");
+      date.className = "log-date";
+      date.textContent = s.date || "—";
+      row.appendChild(date);
+
+      var main = document.createElement("div");
+      main.className = "log-main";
+      var typeTag = document.createElement("div");
+      typeTag.className = "log-type-tag";
+      typeTag.textContent = s.type || "—";
+      var title = document.createElement("div");
+      title.className = "title";
+      if (s.title) title.textContent = s.title; else title.appendChild(nullSpan("untitled session"));
+      var note = document.createElement("div");
+      note.className = "note";
+      if (s.note) note.textContent = s.note; else note.appendChild(nullSpan("no note"));
+      main.appendChild(typeTag);
+      main.appendChild(title);
+      main.appendChild(note);
+      row.appendChild(main);
+
+      var nums = document.createElement("div");
+      nums.className = "log-nums";
+      var bits = [];
+      if (s.duration_min !== null && s.duration_min !== undefined) bits.push(s.duration_min + " min");
+      if (s.distance_km !== null && s.distance_km !== undefined) bits.push(fmtNum(s.distance_km, 1) + " km");
+      nums.textContent = bits.length ? bits.join(" · ") : "—";
+      row.appendChild(nums);
+
+      container.appendChild(row);
+    });
+  }
+
+  function renderConnectors(status) {
+    var row = el("connRow");
+    row.innerHTML = "";
+    var connectors = (status && status.connectors) || {};
+    var order = ["strava", "garmin", "whoop", "oura", "apple_health"];
+    order.forEach(function (key) {
+      var st = connectors[key] || "not_configured";
+      var entry = document.createElement("div");
+      entry.className = "conn-entry";
+      entry.setAttribute("aria-label", key.replace("_", " ") + ": " + st.replace("_", " "));
+      var dot = document.createElement("span");
+      dot.className = "dot " + st;
+      var name = document.createElement("span");
+      name.className = "name";
+      name.textContent = key.replace("_", " ");
+      var stat = document.createElement("span");
+      stat.className = "stat";
+      stat.textContent = "— " + st.replace("_", " ");
+      entry.appendChild(dot);
+      entry.appendChild(name);
+      entry.appendChild(stat);
+      row.appendChild(entry);
+    });
+
+    var err = el("lastError");
+    err.textContent = (status && status.last_error) ? "last error: " + status.last_error : "no errors logged";
+  }
+
+  function render(data, isSample) {
+    if (!isSample) {
+      var raw = data;
+      data = AthleteFreshness.guard(raw);
+      AthleteFreshness.watch(raw, function () { render(raw, false); });
+    }
+    el("sampleBanner").hidden = !isSample;
+    el("athleteName").textContent = (data.athlete && data.athlete.name) || "—";
+    el("athleteSport").textContent = (data.athlete && data.athlete.sport) || "—";
+    el("genDate").textContent = data.generated_at ? data.generated_at.slice(0, 10) : "—";
+
+    renderStrap(data.readiness);
+    renderLead(data.today);
+    renderLoad(data.load);
+    renderVolume(data.volume);
+    renderRace(data.race);
+    renderRecent(data.recent);
+    renderConnectors(data.status);
+  }
+
+  function boot() {
+    initThemeToggle();
+    fetch("../../data.json", { cache: "no-store" })
+      .then(function (res) { if (!res.ok) throw new Error("no data.json"); return res.json(); })
+      .then(function (data) { render(data, false); })
+      .catch(function () {
+        fetch("../../sample-data.json", { cache: "no-store" })
+          .then(function (res) { return res.json(); })
+          .then(function (data) { render(data, true); })
+          .catch(function () {
+            document.body.innerHTML = '<div class="page"><p style="color:var(--caution)">could not load data.json or sample-data.json.</p></div>';
+          });
+      });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+</script>

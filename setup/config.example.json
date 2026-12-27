@@ -1,0 +1,68 @@
+{
+  "_comment": "Copy to private local config.json. Store credentials only in a local owner-only .env (chmod 600), never in chat, instructions, or GitHub.",
+  "athlete": {
+    "_comment": "Set timezone to your own IANA zone before the first pull. Use metric or imperial.",
+    "name": "",
+    "sport": "running",
+    "units": "metric",
+    "timezone": "UTC"
+  },
+  "connectors": {
+    "_comment": "Enable only the platforms you actually use. Each connector's real credential lives in .env, referenced here by env var name — never paste an actual password or token into this file.",
+    "garmin": {
+      "_comment": "Official Garmin Personal API; read-only, no readiness score or watch upload guarantee. Register your own key in Garmin Connect Web.",
+      "enabled": false,
+      "api_key_env": "GARMIN_PERSONAL_API_KEY"
+    },
+    "whoop": {
+      "_comment": "Official OAuth, recovery plus sleep only. Authorize separately using --authorize.",
+      "enabled": false,
+      "client_id_env": "WHOOP_CLIENT_ID",
+      "client_secret_env": "WHOOP_CLIENT_SECRET",
+      "redirect_uri": "http://localhost:8766/whoop/callback"
+    },
+    "oura": {
+      "_comment": "Official Oura OAuth v2 daily scope; personal access tokens retired. Authorize separately using --authorize.",
+      "enabled": false,
+      "client_id_env": "OURA_CLIENT_ID",
+      "client_secret_env": "OURA_CLIENT_SECRET",
+      "redirect_uri": "http://localhost:8767/oura/callback"
+    },
+    "apple_health": {
+      "_comment": "Receipt-only local export diagnostic, not a training/recovery provider. Direct phone/LAN listener disabled.",
+      "enabled": false,
+      "endpoint_port": 8765,
+      "receipt_token_env": "APPLE_HEALTH_RECEIPT_TOKEN"
+    },
+    "strava": {
+      "_comment": "Official read-only Claude MCP activity history for personal use; separately verify timestamped normalized import. Requires paid Strava subscription.",
+      "enabled": false,
+      "via": "mcp"
+    }
+  },
+  "telegram": {
+    "_comment": "Optional Telegram delivery, off by default; safety.telegram_enabled also required. Never paste bot token into model chat; write it privately.",
+    "enabled": false,
+    "bot_token_env": "TELEGRAM_BOT_TOKEN",
+    "chat_id_env": "TELEGRAM_CHAT_ID"
+  },
+  "paths": {
+    "_comment": "Private local storage only. Never publish live dashboard/data.json or health data.",
+    "vault": "./vault",
+    "dashboard_data": "./dashboard/data.json"
+  },
+  "schedule": {
+    "_comment": "When the coach runs automatically. Tier A uses launchd/cron at these times; Tier B uses Claude Cowork Scheduled Tasks configured to match.",
+    "morning_hour": 6,
+    "weekly_review_day": "sunday",
+    "weekly_review_hour": 18
+  },
+  "safety": {
+    "_comment": "Default review-only. Enable only after connector freshness, private access and validation checks pass. Watch upload unavailable via Personal API.",
+    "automations_enabled": false,
+    "watch_push_enabled": false,
+    "telegram_enabled": false,
+    "max_weekly_increase": 0.1,
+    "claude_data_consent": false
+  }
+}
